@@ -13,16 +13,27 @@ import kotlinx.coroutines.launch
 
 class BootReceiver : BroadcastReceiver() {
 
-    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-            scope.launch {
-                val prefs = ReminderPreferences(context)
+        val validActions = setOf(
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_MY_PACKAGE_REPLACED
+        )
+        if (intent.action !in validActions) return
+
+        val pendingResult = goAsync()
+        val appContext = context.applicationContext
+
+        CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+            try {
+                val prefs = ReminderPreferences(appContext)
                 val settings = prefs.settings.first()
                 if (settings.enabled) {
-                    ReminderScheduler.schedule(context, settings.hour, settings.minute)
+                    ReminderScheduler.schedule(appContext, settings.hour, settings.minute)
                 }
+            } finally {
+                pendingResult.finish()
             }
         }
     }

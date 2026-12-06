@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- 新增：允许设置准点闹钟提醒 -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <application
         android:allowBackup="true"
@@ -30,15 +32,23 @@
             </intent-filter>
         </activity>
 
-        <!-- 开机恢复提醒调度 -->
+        <!-- 新增：到点后负责唤醒并弹出复习通知的接收器 -->
+        <receiver
+            android:name=".receiver.ReviewReminderReceiver"
+            android:exported="false" />
+
+        <!-- 开机、改时间、换时区或更新软件后自动恢复提醒 -->
         <receiver
             android:name=".receiver.BootReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 
-        </application>
+    </application>
 
 </manifest>

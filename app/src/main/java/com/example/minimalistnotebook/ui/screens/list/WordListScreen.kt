@@ -1,10 +1,15 @@
 package com.example.minimalistnotebook.ui.screens.list
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,6 +28,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -32,16 +38,11 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -50,11 +51,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.minimalistnotebook.data.local.WordEntity
 import com.example.minimalistnotebook.ui.theme.*
 import com.example.minimalistnotebook.utils.TtsEngine
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 // 🌟 解析辅助函数：用于分离例句和笔记
@@ -79,8 +82,6 @@ fun WordListScreen(
     val premiumGradient = Brush.verticalGradient(
         colors = listOf(PremiumBg, GradientBottom)
     )
-
-    val coroutineScope = rememberCoroutineScope()
 
     var isFlashcardMode by remember { mutableStateOf(false) }
     var editingWord by remember { mutableStateOf<WordEntity?>(null) }
@@ -157,13 +158,15 @@ fun WordListScreen(
                             contentPadding = PaddingValues(horizontal = 48.dp),
                             pageSpacing = 16.dp
                         ) { page ->
+                            val currentWord = wordList[page]
                             FlashcardItem(
-                                word = wordList[page],
+                                word = currentWord,
                                 cardColor = CardBg,
                                 DeepText = DeepText,
                                 shadowColor = DeepBurgundy,
                                 accentColor = WarmOrange,
-                                onPlayAudio = onPlayAudio
+                                onPlayAudio = onPlayAudio,
+                                onDeleteWord = onDeleteWord
                             )
                         }
                     }
@@ -186,7 +189,8 @@ fun WordListScreen(
                                     shadowColor = DeepBurgundy,
                                     accentColor = WarmOrange,
                                     onPlayAudio = onPlayAudio,
-                                    onEditClick = { editingWord = it }
+                                    onEditClick = { editingWord = it },
+                                    onDeleteWord = onDeleteWord
                                 )
                             }
                         }
@@ -360,10 +364,12 @@ fun FlashcardItem(
     DeepText: Color,
     shadowColor: Color,
     accentColor: Color,
-    onPlayAudio: (String) -> Unit
+    onPlayAudio: (String) -> Unit,
+    onDeleteWord: (WordEntity) -> Unit
 ) {
-    var isFlipped by remember { mutableStateOf(false) }
-    var isPeeking by remember { mutableStateOf(false) }
+    var isFlipped by remember(word.id) { mutableStateOf(false) }
+    var isPeeking by remember(word.id) { mutableStateOf(false) }
+    var showDeleteOverlay by remember(word.id) { mutableStateOf(false) }
 
     val rotation by animateFloatAsState(
         targetValue = if (isFlipped) 180f else 0f,
@@ -380,13 +386,20 @@ fun FlashcardItem(
                 rotationY = rotation
                 cameraDistance = 12f * density
             }
-            .pointerInput(Unit) {
+            .pointerInput(word.id) {
                 detectTapGestures(
-                    onTap = { isFlipped = !isFlipped },
+                    onTap = {
+                        if (showDeleteOverlay) {
+                            showDeleteOverlay = false
+                        } else {
+                            isFlipped = !isFlipped
+                        }
+                    },
                     onLongPress = {
                         if (isFlipped && word.chineseMeaning.isNotBlank()) {
                             isPeeking = true
                         }
+                        showDeleteOverlay = true
                     },
                     onPress = {
                         tryAwaitRelease()
@@ -403,9 +416,13 @@ fun FlashcardItem(
                 .padding(end = 6.dp, bottom = 6.dp)
                 .background(cardColor, RoundedCornerShape(24.dp))
                 .border(1.dp, DeepText.copy(alpha = 0.1f), RoundedCornerShape(24.dp))
-                .padding(24.dp)
         ) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                contentAlignment = Alignment.Center
+            ) {
                 if (rotation <= 90f) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         AutoFitText(
@@ -441,16 +458,14 @@ fun FlashcardItem(
                 } else {
                     Box(
                         modifier = Modifier.graphicsLayer { rotationY = 180f }.fillMaxSize(),
-                        contentAlignment = Alignment.TopStart // 🌟 关键修复 1：固定顶级对齐为 TopStart
+                        contentAlignment = Alignment.TopStart
                     ) {
-                        // 🌟 关键修复 2：将动画时长缩短到 180ms，实现干脆利落的物理长按反馈
                         Crossfade(
                             targetState = isPeeking,
                             animationSpec = tween(durationMillis = 180),
                             label = "flashcard_peek"
                         ) { peeking ->
                             if (peeking) {
-                                // 🌟 优化后的中文展示：完全匹配英文布局坐标，消除位移顿挫
                                 Column(
                                     modifier = Modifier
                                         .fillMaxSize()
@@ -548,23 +563,48 @@ fun FlashcardItem(
                     }
                 }
             }
+
+            // 长按后正中间的垃圾桶删除浮层
+            DeleteCardOverlay(
+                visible = showDeleteOverlay,
+                cornerRadius = 24.dp,
+                flipHorizontally = rotation > 90f,
+                onDismiss = { showDeleteOverlay = false },
+                onConfirmDelete = { onDeleteWord(word) }
+            )
         }
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun WordCard(word: WordEntity, cardColor: Color, DeepText: Color, shadowColor: Color, accentColor: Color, onPlayAudio: (String) -> Unit, onEditClick: (WordEntity) -> Unit) {
+fun WordCard(
+    word: WordEntity,
+    cardColor: Color,
+    DeepText: Color,
+    shadowColor: Color,
+    accentColor: Color,
+    onPlayAudio: (String) -> Unit,
+    onEditClick: (WordEntity) -> Unit,
+    onDeleteWord: (WordEntity) -> Unit
+) {
     val parsedData = remember(word.sentence) { parseSentence(word.sentence) }
-    var isPeeking by remember { mutableStateOf(false) }
+    var isPeeking by remember(word.id) { mutableStateOf(false) }
+    var showDeleteOverlay by remember(word.id) { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .pointerInput(Unit) {
+            .pointerInput(word.id) {
                 detectTapGestures(
+                    onTap = {
+                        if (showDeleteOverlay) {
+                            showDeleteOverlay = false
+                        }
+                    },
                     onLongPress = {
                         if (word.chineseMeaning.isNotBlank()) isPeeking = true
+                        showDeleteOverlay = true
                     },
                     onPress = {
                         tryAwaitRelease()
@@ -575,182 +615,275 @@ fun WordCard(word: WordEntity, cardColor: Color, DeepText: Color, shadowColor: C
     ) {
         Box(modifier = Modifier.matchParentSize().padding(start = 4.dp, top = 4.dp).background(shadowColor.copy(alpha = 0.15f), RoundedCornerShape(16.dp)))
 
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(end = 4.dp, bottom = 4.dp)
                 .background(cardColor, RoundedCornerShape(16.dp))
                 .border(1.dp, DeepText.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
-                .padding(16.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
             ) {
-                AutoFitText(
-                    text = word.word,
-                    maxFontSize = 24.sp,
-                    minFontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Serif,
-                    color = DeepText,
-                    textAlign = TextAlign.Start,
-                    modifier = Modifier.weight(1f).padding(end = 8.dp)
-                )
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "Lvl ${word.level}",
-                        fontSize = 12.sp,
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    AutoFitText(
+                        text = word.word,
+                        maxFontSize = 24.sp,
+                        minFontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Serif,
-                        color = DeepText.copy(alpha = 0.5f)
+                        color = DeepText,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.weight(1f).padding(end = 8.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "✏️",
-                        fontSize = 14.sp,
-                        modifier = Modifier
-                            .clickable { onEditClick(word) }
-                            .padding(4.dp)
-                            .graphicsLayer { scaleX = -1f }
-                    )
-                }
-            }
 
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (word.note.isNotBlank()) {
-                    Text(
-                        text = word.note,
-                        fontSize = 14.sp,
-                        fontFamily = FontFamily.Serif,
-                        color = DeepText.copy(alpha = 0.6f)
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                Box(
-                    modifier = Modifier
-                        .clickable { onPlayAudio(word.word) }
-                        .background(accentColor.copy(alpha = 0.1f), CircleShape)
-                        .padding(4.dp),
-                    contentAlignment = Alignment.Center
-                ) { Text("🔊", fontSize = 12.sp) }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Crossfade(
-                targetState = isPeeking,
-                animationSpec = tween(durationMillis = 180),
-                label = "list_card_peek"
-            ) { peeking ->
-                if (peeking) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 8.dp),
-                        horizontalAlignment = Alignment.Start
-                    ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "💡 中文辅助释义",
-                            fontSize = 11.sp,
-                            fontFamily = FontFamily.Serif,
-                            color = accentColor,
+                            text = "Lvl ${word.level}",
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = word.chineseMeaning,
-                            fontSize = 15.sp,
                             fontFamily = FontFamily.Serif,
-                            color = DeepText,
-                            lineHeight = 22.sp,
-                            textAlign = TextAlign.Start
+                            color = DeepText.copy(alpha = 0.5f)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "✏️",
+                            fontSize = 14.sp,
+                            modifier = Modifier
+                                .clickable { onEditClick(word) }
+                                .padding(4.dp)
+                                .graphicsLayer { scaleX = -1f }
                         )
                     }
-                } else {
-                    Column {
-                        val defs = word.englishMeaning.split("\n").filter { it.isNotBlank() }
-                        if (defs.isNotEmpty()) {
-                            val pagerState = rememberPagerState(pageCount = { defs.size })
-                            Column {
-                                HorizontalPager(
-                                    state = pagerState,
-                                    modifier = Modifier.fillMaxWidth().heightIn(max = 100.dp)
-                                ) { page ->
-                                    Text(
-                                        text = defs[page],
-                                        fontSize = 14.sp,
-                                        fontFamily = FontFamily.Serif,
-                                        color = DeepText,
-                                        lineHeight = 22.sp,
-                                        style = TextStyle(hyphens = Hyphens.Auto),
-                                        modifier = Modifier.verticalScroll(rememberScrollState())
-                                    )
-                                }
+                }
 
-                                if (defs.size > 1) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                                        horizontalArrangement = Arrangement.Center
-                                    ) {
-                                        repeat(defs.size) { iteration ->
-                                            val color = if (pagerState.currentPage == iteration) DeepText.copy(alpha = 0.6f) else DeepText.copy(alpha = 0.15f)
-                                            Box(
-                                                modifier = Modifier.padding(horizontal = 2.dp).size(5.dp).background(color, CircleShape)
-                                            )
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (word.note.isNotBlank()) {
+                        Text(
+                            text = word.note,
+                            fontSize = 14.sp,
+                            fontFamily = FontFamily.Serif,
+                            color = DeepText.copy(alpha = 0.6f)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .clickable { onPlayAudio(word.word) }
+                            .background(accentColor.copy(alpha = 0.1f), CircleShape)
+                            .padding(4.dp),
+                        contentAlignment = Alignment.Center
+                    ) { Text("🔊", fontSize = 12.sp) }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Crossfade(
+                    targetState = isPeeking,
+                    animationSpec = tween(durationMillis = 180),
+                    label = "list_card_peek"
+                ) { peeking ->
+                    if (peeking) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp),
+                            horizontalAlignment = Alignment.Start
+                        ) {
+                            Text(
+                                text = "💡 中文辅助释义",
+                                fontSize = 11.sp,
+                                fontFamily = FontFamily.Serif,
+                                color = accentColor,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.sp
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = word.chineseMeaning,
+                                fontSize = 15.sp,
+                                fontFamily = FontFamily.Serif,
+                                color = DeepText,
+                                lineHeight = 22.sp,
+                                textAlign = TextAlign.Start
+                            )
+                        }
+                    } else {
+                        Column {
+                            val defs = word.englishMeaning.split("\n").filter { it.isNotBlank() }
+                            if (defs.isNotEmpty()) {
+                                val pagerState = rememberPagerState(pageCount = { defs.size })
+                                Column {
+                                    HorizontalPager(
+                                        state = pagerState,
+                                        modifier = Modifier.fillMaxWidth().heightIn(max = 100.dp)
+                                    ) { page ->
+                                        Text(
+                                            text = defs[page],
+                                            fontSize = 14.sp,
+                                            fontFamily = FontFamily.Serif,
+                                            color = DeepText,
+                                            lineHeight = 22.sp,
+                                            style = TextStyle(hyphens = Hyphens.Auto),
+                                            modifier = Modifier.verticalScroll(rememberScrollState())
+                                        )
+                                    }
+
+                                    if (defs.size > 1) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                            horizontalArrangement = Arrangement.Center
+                                        ) {
+                                            repeat(defs.size) { iteration ->
+                                                val color = if (pagerState.currentPage == iteration) DeepText.copy(alpha = 0.6f) else DeepText.copy(alpha = 0.15f)
+                                                Box(
+                                                    modifier = Modifier.padding(horizontal = 2.dp).size(5.dp).background(color, CircleShape)
+                                                )
+                                            }
                                         }
                                     }
                                 }
                             }
-                        }
 
-                        if (parsedData.first.isNotBlank()) {
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Row(modifier = Modifier.fillMaxWidth()) {
-                                Box(modifier = Modifier.width(2.dp).height(IntrinsicSize.Min).background(accentColor, RoundedCornerShape(1.dp)))
-                                Spacer(modifier = Modifier.width(6.dp))
+                            if (parsedData.first.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Row(modifier = Modifier.fillMaxWidth()) {
+                                    Box(modifier = Modifier.width(2.dp).height(IntrinsicSize.Min).background(accentColor, RoundedCornerShape(1.dp)))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = parsedData.first,
+                                        fontSize = 13.sp,
+                                        fontFamily = FontFamily.Serif,
+                                        fontStyle = FontStyle.Italic,
+                                        color = DeepText.copy(alpha = 0.7f),
+                                        lineHeight = 20.sp,
+                                        style = TextStyle(hyphens = Hyphens.Auto)
+                                    )
+                                }
+                            }
+
+                            if (parsedData.second.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = parsedData.first,
+                                    text = "📝 ${parsedData.second}",
                                     fontSize = 13.sp,
                                     fontFamily = FontFamily.Serif,
-                                    fontStyle = FontStyle.Italic,
-                                    color = DeepText.copy(alpha = 0.7f),
+                                    color = DeepText.copy(alpha = 0.5f),
                                     lineHeight = 20.sp,
                                     style = TextStyle(hyphens = Hyphens.Auto)
                                 )
                             }
-                        }
 
-                        if (parsedData.second.isNotBlank()) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = "📝 ${parsedData.second}",
-                                fontSize = 13.sp,
-                                fontFamily = FontFamily.Serif,
-                                color = DeepText.copy(alpha = 0.5f),
-                                lineHeight = 20.sp,
-                                style = TextStyle(hyphens = Hyphens.Auto)
-                            )
-                        }
-
-                        if (word.chineseMeaning.isNotBlank()) {
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text(
-                                text = "Hold card to peek translation",
-                                fontSize = 11.sp,
-                                fontFamily = FontFamily.Serif,
-                                color = DeepText.copy(alpha = 0.3f),
-                                modifier = Modifier.fillMaxWidth(),
-                                textAlign = TextAlign.Center
-                            )
+                            if (word.chineseMeaning.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Text(
+                                    text = "Hold card to peek translation",
+                                    fontSize = 11.sp,
+                                    fontFamily = FontFamily.Serif,
+                                    color = DeepText.copy(alpha = 0.3f),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                         }
                     }
                 }
+            }
+
+            // 长按后正中间的垃圾桶删除浮层
+            DeleteCardOverlay(
+                visible = showDeleteOverlay,
+                cornerRadius = 16.dp,
+                flipHorizontally = false,
+                onDismiss = { showDeleteOverlay = false },
+                onConfirmDelete = { onDeleteWord(word) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun BoxScope.DeleteCardOverlay(
+    visible: Boolean,
+    cornerRadius: Dp,
+    flipHorizontally: Boolean,
+    onDismiss: () -> Unit,
+    onConfirmDelete: () -> Unit
+) {
+    var isDeleting by remember(visible) { mutableStateOf(false) }
+
+    LaunchedEffect(isDeleting) {
+        if (isDeleting) {
+            delay(220)
+            onConfirmDelete()
+        }
+    }
+
+    val circleColor by animateColorAsState(
+        targetValue = if (isDeleting) DeepRed else DeepBurgundy.copy(alpha = 0.9f),
+        animationSpec = tween(durationMillis = 160),
+        label = "delete_circle_color"
+    )
+
+    val circleScale by animateFloatAsState(
+        targetValue = if (isDeleting) 1.12f else 1f,
+        animationSpec = tween(durationMillis = 160),
+        label = "delete_circle_scale"
+    )
+
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(animationSpec = tween(160)) + scaleIn(initialScale = 0.85f, animationSpec = tween(160)),
+        exit = fadeOut(animationSpec = tween(140)) + scaleOut(targetScale = 0.85f, animationSpec = tween(140)),
+        modifier = Modifier.matchParentSize()
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(cornerRadius))
+                .background(Color.Black.copy(alpha = 0.22f))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = { if (!isDeleting) onDismiss() }
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .graphicsLayer {
+                        scaleX = if (flipHorizontally) -circleScale else circleScale
+                        scaleY = circleScale
+                    }
+                    .size(64.dp)
+                    .clip(CircleShape)
+                    .background(circleColor)
+                    .border(2.dp, Color.White.copy(alpha = 0.85f), CircleShape)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = {
+                            if (!isDeleting) {
+                                isDeleting = true
+                            }
+                        }
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = "Delete Word",
+                    tint = Color.White,
+                    modifier = Modifier.size(28.dp)
+                )
             }
         }
     }

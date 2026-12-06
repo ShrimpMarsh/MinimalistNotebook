@@ -1,5 +1,12 @@
 package com.example.minimalistnotebook.ui.screens.settings
 
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,6 +25,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,14 +38,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.example.minimalistnotebook.data.ReminderPreferences
+import com.example.minimalistnotebook.service.ReminderScheduler
 import com.example.minimalistnotebook.ui.theme.*
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -59,6 +66,34 @@ fun SettingsScreen(
     var editingHour by remember { mutableIntStateOf(reminderSettings.hour) }
     var editingMinute by remember { mutableIntStateOf(reminderSettings.minute) }
     var showAboutDialog by remember { mutableStateOf(false) }
+
+    // 通知权限申请器（Android 13 及以上）
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            checkExactAlarmPermission(context)
+        } else {
+            Toast.makeText(
+                context,
+                "未开启通知权限，复习提醒将无法弹出",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    fun requestReminderPermissionsIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            checkExactAlarmPermission(context)
+        }
+    }
 
     // 导出 Launcher（放在 Composable 顶层）
     var pendingExportJson by remember { mutableStateOf<String?>(null) }
@@ -162,11 +197,9 @@ fun SettingsScreen(
                 onCheckedChange = { enabled ->
                     coroutineScope.launch {
                         if (!enabled) {
-                            // 关闭 = 暂停30天：记录今天的日期为最后备份日期
                             val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
                             reminderPrefs?.setLastBackupDate(today)
                         } else {
-                            // 重新打开 = 清除暂停状态，让 30 天后能再弹
                             reminderPrefs?.setLastBackupDate("")
                         }
                         reminderPrefs?.setBackupReminderEnabled(enabled)
@@ -195,14 +228,24 @@ fun SettingsScreen(
             enabled = reminderSettings.enabled,
             onEnabledChange = { enabled ->
                 coroutineScope.launch { reminderPrefs.setEnabled(enabled) }
+                if (enabled) {
+                    requestReminderPermissionsIfNeeded()
+                } else {
+                    ReminderScheduler.cancel(context)
+                }
             },
             onConfirm = {
+                val wasDisabled = !reminderSettings.enabled
                 coroutineScope.launch {
                     reminderPrefs.setTime(editingHour, editingMinute)
-                    if (!reminderSettings.enabled) {
+                    if (wasDisabled) {
                         reminderPrefs.setEnabled(true)
                     }
                 }
+                if (wasDisabled) {
+                    requestReminderPermissionsIfNeeded()
+                }
+                ReminderScheduler.schedule(context, editingHour, editingMinute)
                 showReminderDialog = false
             },
             onDismiss = { showReminderDialog = false }
@@ -212,6 +255,24 @@ fun SettingsScreen(
     // About 弹窗
     if (showAboutDialog) {
         AboutDialog(onDismiss = { showAboutDialog = false })
+    }
+}
+
+private fun checkExactAlarmPermission(context: Context) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        !ReminderScheduler.canScheduleExactAlarms(context)
+    ) {
+        Toast.makeText(
+            context,
+            "请在接下来的页面中允许“闹钟和提醒”，以确保准时弹窗",
+            Toast.LENGTH_LONG
+        ).show()
+        runCatching {
+            val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                data = Uri.parse("package:${context.packageName}")
+            }
+            context.startActivity(intent)
+        }
     }
 }
 
@@ -240,9 +301,9 @@ private fun SettingToggleCard(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
                 colors = SwitchDefaults.colors(
-                    checkedThumbColor = androidx.compose.ui.graphics.Color.White,
+                    checkedThumbColor = Color.White,
                     checkedTrackColor = WarmOrange,
-                    uncheckedThumbColor = androidx.compose.ui.graphics.Color.White,
+                    uncheckedThumbColor = Color.White,
                     uncheckedTrackColor = DeepText.copy(alpha = 0.15f)
                 )
             )
@@ -274,6 +335,9 @@ private fun SettingCard(title: String, subtitle: String, onClick: () -> Unit) {
 
 @Composable
 private fun AboutDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val repoUrl = "https://github.com/ShrimpMarsh/MinimalistNotebook"
+
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
@@ -340,9 +404,9 @@ private fun AboutDialog(onDismiss: () -> Unit) {
             HorizontalDivider(color = DeepText.copy(alpha = 0.1f))
             Spacer(modifier = Modifier.height(20.dp))
 
-            // 捐赠文案
+            // GitHub 点星支持文案
             Text(
-                "☕ 请杯咖啡",
+                "⭐ 支持项目",
                 fontSize = 18.sp,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Bold,
@@ -350,76 +414,43 @@ private fun AboutDialog(onDismiss: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                "如果这个 app 对你有一点点帮助，\n欢迎请我喝杯咖啡，支持持续更新 ❤️",
+                "如果这个 app 对你有一点点帮助，\n欢迎去 GitHub 点个 Star 支持持续更新 ❤️",
                 fontSize = 13.sp,
                 fontFamily = FontFamily.Serif,
                 color = DeepText.copy(alpha = 0.65f),
                 lineHeight = 20.sp,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(18.dp))
 
-            // 两个收款码占位
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+            // 前往 GitHub 点亮 Star 按钮
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(WarmOrange)
+                    .clickable {
+                        runCatching {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(repoUrl))
+                            context.startActivity(intent)
+                        }.onFailure {
+                            Toast.makeText(context, "未找到可用的浏览器", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    .padding(vertical = 14.dp),
+                contentAlignment = Alignment.Center
             ) {
-                // 微信收款码占位
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
-                        modifier = Modifier
-                            .size(100.dp)
-                            .background(DeepText.copy(alpha = 0.06f), RoundedCornerShape(12.dp))
-                            .border(1.dp, DeepText.copy(alpha = 0.12f), RoundedCornerShape(12.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            "微信收款码",
-                            fontSize = 12.sp,
-                            fontFamily = FontFamily.Serif,
-                            color = DeepText.copy(alpha = 0.4f),
-                            lineHeight = 16.sp,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        "微信",
-                        fontSize = 11.sp,
-                        fontFamily = FontFamily.Serif,
-                        color = DeepText.copy(alpha = 0.45f)
-                    )
-                }
-                // 支付宝收款码占位
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
-                        modifier = Modifier
-                            .size(100.dp)
-                            .background(DeepText.copy(alpha = 0.06f), RoundedCornerShape(12.dp))
-                            .border(1.dp, DeepText.copy(alpha = 0.12f), RoundedCornerShape(12.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            "支付宝收款码",
-                            fontSize = 12.sp,
-                            fontFamily = FontFamily.Serif,
-                            color = DeepText.copy(alpha = 0.4f),
-                            lineHeight = 16.sp,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        "支付宝",
-                        fontSize = 11.sp,
-                        fontFamily = FontFamily.Serif,
-                        color = DeepText.copy(alpha = 0.45f)
-                    )
-                }
+                Text(
+                    "前往 GitHub 点亮 Star ⭐",
+                    fontSize = 15.sp,
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
             }
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // 关闭按钮
             Box(
