@@ -13,3 +13,11 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# 构建产物（不要提交）
+/app/build
+/app/release
+/.kotlin
+*.apk
+*.aab
+*.ap_

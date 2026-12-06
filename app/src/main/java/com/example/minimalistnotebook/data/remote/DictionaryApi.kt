@@ -1,25 +1,30 @@
 package com.example.minimalistnotebook.data.remote
 
-import com.google.gson.JsonObject
-import retrofit2.http.GET
-import retrofit2.http.Path
-import retrofit2.http.Query
-import retrofit2.http.Url
+import com.google.gson.annotations.SerializedName
 
-interface DictionaryApi {
+/**
+ * 本文件只保留数据类定义。
+ * 网络请求已全部迁移至 NetworkClient 中使用 OkHttp 直接发起。
+ */
 
-    // 1. 主引擎：Free Dictionary API
-    // {word} 是个占位符，查询时会被替换成用户输入的单词
-    @GET("https://api.dictionaryapi.dev/api/v2/entries/en/{word}")
-    suspend fun getFreeDictionaryWord(
-        @Path("word") word: String
-    ): List<FreeDictEntry>
+// Free Dictionary API 返回的完整单词数据结构
+data class FreeDictEntry(
+    val word: String,
+    val phonetics: List<Phonetic>?,
+    val meanings: List<Meaning>?
+)
 
-    // 2. 兜底引擎：有道 API
-    // 有道的 JSON 结构非常庞大且不规则，为了不把你绕晕，我们直接用 JsonObject 接收，
-    // 之后在 ViewModel 的逻辑里像剥洋葱一样手动提取我们需要的例句即可。
-    @GET("https://dict.youdao.com/jsonapi")
-    suspend fun getYoudaoWord(
-        @Query("q") word: String
-    ): JsonObject
-}
+data class Phonetic(
+    val text: String?,
+    val audio: String? // 读音音频链接
+)
+
+data class Meaning(
+    val partOfSpeech: String?, // 词性，比如 noun, verb
+    val definitions: List<Definition>?
+)
+
+data class Definition(
+    val definition: String?, // 具体释义
+    val example: String?     // 例句（主引擎的例句在这里）
+)

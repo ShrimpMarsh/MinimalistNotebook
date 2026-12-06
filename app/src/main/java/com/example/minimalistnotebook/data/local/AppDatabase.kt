@@ -4,26 +4,42 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
-// 声明数据库，绑定你的 WordEntity，版本号为 1
-@Database(entities = [WordEntity::class], version = 2, exportSchema = false)
+@Database(entities = [WordEntity::class], version = 4, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
 
-    // 暴露你的 WordDao 给外部使用
     abstract fun wordDao(): WordDao
 
     companion object {
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
-        // 获取数据库的单例方法（保证全局只有一个数据库实例）
+        /** v2->v3: schema 不变，仅升版本号 */
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // schema 无变化
+            }
+        }
+
+        /** v3->v4: 添加 SM-2 算法字段 */
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE words ADD COLUMN easinessFactor REAL NOT NULL DEFAULT 2.5")
+                db.execSQL("ALTER TABLE words ADD COLUMN repetition INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
-                    "minimalist_notebook_db" // 数据库的名字
-                ).fallbackToDestructiveMigration().build()
+                    "minimalist_notebook_db"
+                )
+                    .addMigrations(MIGRATION_2_3, MIGRATION_3_4)
+                    .build()
                 INSTANCE = instance
                 instance
             }

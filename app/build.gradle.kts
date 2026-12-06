@@ -25,7 +25,12 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
     compileOptions {
@@ -34,6 +39,11 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+
+    // Room Schema 导出目录，用于 Migration 验证
+    ksp {
+        arg("room.schemaLocation", "$projectDir/schemas")
     }
 }
 
@@ -76,4 +86,7 @@ dependencies {
 
     // 🟢 ViewModel 状态管理
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
+
+    // 🟢 WorkManager — 替代 AlarmManager 实现可靠的每日提醒
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 }

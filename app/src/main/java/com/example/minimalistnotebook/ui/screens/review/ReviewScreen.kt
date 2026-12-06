@@ -1,8 +1,5 @@
 package com.example.minimalistnotebook.ui.screens
 
-import android.media.AudioAttributes
-import android.media.MediaPlayer
-import android.widget.Toast
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -32,13 +29,13 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
@@ -48,15 +45,10 @@ import androidx.compose.ui.zIndex
 import com.example.minimalistnotebook.data.local.WordEntity
 import com.example.minimalistnotebook.ui.QuestionType
 import com.example.minimalistnotebook.ui.ReviewUiState
-import kotlinx.coroutines.Dispatchers
+import com.example.minimalistnotebook.ui.theme.*
+import com.example.minimalistnotebook.utils.TtsEngine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.FileInputStream
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
 
 @Composable
 fun ReviewScreen(
@@ -67,75 +59,21 @@ fun ReviewScreen(
     onExit: () -> Unit
 ) {
     val premiumGradient = Brush.verticalGradient(
-        colors = listOf(Color(0xFFFFF6ED), Color(0xFFEBE0D3))
+        colors = listOf(PremiumBg, GradientBottom)
     )
-    val deepText = Color(0xFF2C1E16)
-    val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
 
-    val mediaPlayer = remember { MediaPlayer() }
-    DisposableEffect(Unit) {
-        onDispose {
-            mediaPlayer.release()
-        }
-    }
-
-    val playAudio: () -> Unit = remember(uiState.currentWord?.id) {
+    val playAudio: () -> Unit = remember(uiState.currentWord?.word) {
         {
-            uiState.currentWord?.word?.let { targetWord ->
-                if (targetWord.isNotBlank()) {
-                    coroutineScope.launch(Dispatchers.IO) {
-                        try {
-                            val encodedWord = URLEncoder.encode(targetWord, "UTF-8")
-                            val reliableUrl = "https://dict.youdao.com/dictvoice?audio=$encodedWord&type=1"
-
-                            val connection = URL(reliableUrl).openConnection() as HttpURLConnection
-                            connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36")
-                            connection.connectTimeout = 5000
-                            connection.readTimeout = 5000
-
-                            val responseCode = connection.responseCode
-                            if (responseCode != 200) {
-                                withContext(Dispatchers.Main) {
-                                    Toast.makeText(context, "网络被拒: HTTP $responseCode", Toast.LENGTH_LONG).show()
-                                }
-                                return@launch
-                            }
-
-                            val file = File(context.cacheDir, "temp_review_audio.mp3")
-                            connection.inputStream.use { input ->
-                                file.outputStream().use { output ->
-                                    input.copyTo(output)
-                                }
-                            }
-
-                            withContext(Dispatchers.Main) {
-                                try {
-                                    mediaPlayer.reset()
-                                    mediaPlayer.setAudioAttributes(AudioAttributes.Builder().setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
-
-                                    FileInputStream(file).use { fis ->
-                                        mediaPlayer.setDataSource(fis.fd)
-                                    }
-
-                                    mediaPlayer.prepare()
-                                    mediaPlayer.start()
-                                } catch (e: Exception) {
-                                    Toast.makeText(context, "播放器异常: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
-                                }
-                            }
-                        } catch (e: Exception) {
-                            withContext(Dispatchers.Main) {
-                                Toast.makeText(context, "下载失败: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    }
+            uiState.currentWord?.word?.let { word ->
+                if (word.isNotBlank()) {
+                    TtsEngine.speak(word)
                 }
             }
         }
     }
 
-    // 🌟 核心修复 1：只有在选择题（CHOICE）模式下，才会在刚展示题目时自动发音
+    // 选择题模式下自动发音
     LaunchedEffect(uiState.currentWord?.id) {
         if (!uiState.isFinished && uiState.questionType == QuestionType.CHOICE) {
             playAudio()
@@ -187,7 +125,7 @@ fun ReviewScreen(
                 .padding(top = 48.dp, start = 24.dp)
                 .size(44.dp)
                 .background(Color.White.copy(alpha = 0.6f), CircleShape)
-                .border(1.dp, deepText.copy(alpha = 0.05f), CircleShape)
+                .border(1.dp, DeepText.copy(alpha = 0.05f), CircleShape)
                 .clickable { onExit() }
                 .zIndex(10f),
             contentAlignment = Alignment.Center
@@ -195,7 +133,7 @@ fun ReviewScreen(
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                 contentDescription = "Back",
-                tint = deepText,
+                tint = DeepText,
                 modifier = Modifier.size(28.dp)
             )
         }
@@ -203,7 +141,7 @@ fun ReviewScreen(
         if (uiState.isFinished) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("All Caught Up!", fontSize = 32.sp, fontFamily = FontFamily.Serif, color = deepText)
+                    Text("All Caught Up!", fontSize = 32.sp, fontFamily = FontFamily.Serif, color = DeepText)
                     Spacer(modifier = Modifier.height(16.dp))
                     Box(
                         modifier = Modifier
@@ -212,7 +150,7 @@ fun ReviewScreen(
                             .clickable { onExit() }
                             .padding(horizontal = 24.dp, vertical = 12.dp)
                     ) {
-                        Text("Back to Dashboard", fontSize = 16.sp, color = deepText, fontWeight = FontWeight.Bold)
+                        Text("Back to Dashboard", fontSize = 16.sp, color = DeepText, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -227,7 +165,7 @@ fun ReviewScreen(
                         .offset(y = 16.dp)
                         .scale(0.92f)
                         .clip(RoundedCornerShape(32.dp))
-                        .background(Color(0xFFFDFBF7).copy(alpha = 0.5f))
+                        .background(CardBg.copy(alpha = 0.5f))
                 )
 
                 Box(
@@ -268,11 +206,11 @@ fun ReviewScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             HandDrawnArrow(isLeft = true)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Swipe next", fontSize = 20.sp, fontFamily = FontFamily.Cursive, color = deepText.copy(alpha = 0.5f))
+                            Text("Swipe next", fontSize = 20.sp, fontFamily = FontFamily.Cursive, color = DeepText.copy(alpha = 0.5f))
                         }
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Swipe back", fontSize = 20.sp, fontFamily = FontFamily.Cursive, color = deepText.copy(alpha = 0.5f))
+                            Text("Swipe back", fontSize = 20.sp, fontFamily = FontFamily.Cursive, color = DeepText.copy(alpha = 0.5f))
                             Spacer(modifier = Modifier.width(8.dp))
                             HandDrawnArrow(isLeft = false)
                         }
@@ -282,7 +220,7 @@ fun ReviewScreen(
                         text = "Choose the correct answer",
                         fontSize = 12.sp,
                         fontFamily = FontFamily.Serif,
-                        color = deepText.copy(alpha = 0.3f),
+                        color = DeepText.copy(alpha = 0.3f),
                         letterSpacing = 1.sp
                     )
                 }
@@ -293,7 +231,7 @@ fun ReviewScreen(
 
 @Composable
 fun HandDrawnArrow(isLeft: Boolean) {
-    val arrowColor = Color(0xFF2C1E16).copy(alpha = 0.4f)
+    val arrowColor = DeepText.copy(alpha = 0.4f)
     Canvas(modifier = Modifier.size(32.dp, 12.dp)) {
         val path = Path().apply {
             if (isLeft) {
@@ -324,12 +262,6 @@ fun HandDrawnArrow(isLeft: Boolean) {
 
 @Composable
 fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> Unit, onSubmit: (Boolean) -> Unit) {
-    val tornCardColor = Color(0xFFFDFBF7)
-    val deepText = Color(0xFF2C1E16)
-    val correctColor = Color(0xFF4CAF50)
-    val wrongColor = Color(0xFFE57373)
-    val warmOrange = Color(0xFFD65A31)
-
     var selectedOption by remember(word.id) { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val shakeOffset = remember { Animatable(0f) }
@@ -338,7 +270,7 @@ fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> U
         modifier = Modifier
             .fillMaxSize()
             .clip(RoundedCornerShape(32.dp))
-            .background(tornCardColor)
+            .background(CardBg)
             .verticalScroll(rememberScrollState())
             .padding(vertical = 48.dp, horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -349,12 +281,13 @@ fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> U
                 fontSize = 40.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Serif,
-                color = deepText,
+                color = DeepText,
+                style = TextStyle(hyphens = Hyphens.Auto),
                 modifier = Modifier.clickable { playAudio() }
             )
             if (word.note.isNotBlank()) {
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(word.note, fontSize = 18.sp, color = deepText.copy(alpha = 0.5f), fontFamily = FontFamily.Serif)
+                Text(word.note, fontSize = 18.sp, color = DeepText.copy(alpha = 0.5f), fontFamily = FontFamily.Serif)
             }
             Spacer(modifier = Modifier.height(48.dp))
 
@@ -363,15 +296,15 @@ fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> U
                 val isSelected = option == selectedOption
 
                 val bgColor = when {
-                    selectedOption != null && isCorrect -> correctColor.copy(alpha = 0.15f)
-                    isSelected && !isCorrect -> wrongColor.copy(alpha = 0.15f)
+                    selectedOption != null && isCorrect -> CorrectGreen.copy(alpha = 0.15f)
+                    isSelected && !isCorrect -> WrongRed.copy(alpha = 0.15f)
                     else -> Color.White
                 }
 
                 val textColor = when {
-                    selectedOption != null && isCorrect -> correctColor
-                    isSelected && !isCorrect -> wrongColor
-                    else -> deepText
+                    selectedOption != null && isCorrect -> CorrectGreen
+                    isSelected && !isCorrect -> WrongRed
+                    else -> DeepText
                 }
 
                 val modifierOffset = if (isSelected && !isCorrect) shakeOffset.value else 0f
@@ -390,6 +323,10 @@ fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> U
                         )
                         .clickable(enabled = selectedOption == null) {
                             selectedOption = option
+                            // 答对时播放发音
+                            if (isCorrect) {
+                                playAudio()
+                            }
                             scope.launch {
                                 if (!isCorrect) {
                                     shakeOffset.animateTo(15f, tween(50))
@@ -408,7 +345,7 @@ fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> U
                         val regex = Regex("^\\([a-zA-Z]+\\)")
                         val match = regex.find(option.trim())
                         if (match != null) {
-                            withStyle(style = SpanStyle(color = warmOrange, fontWeight = FontWeight.Bold)) {
+                            withStyle(style = SpanStyle(color = WarmOrange, fontWeight = FontWeight.Bold)) {
                                 append(match.value)
                             }
                             append(" ")
@@ -424,7 +361,8 @@ fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> U
                         fontFamily = FontFamily.Serif,
                         color = textColor,
                         lineHeight = 22.sp,
-                        textAlign = TextAlign.Start
+                        textAlign = TextAlign.Start,
+                        style = TextStyle(hyphens = Hyphens.Auto)
                     )
                 }
             }
@@ -434,7 +372,7 @@ fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> U
                 text = "I forget",
                 fontSize = 15.sp,
                 fontFamily = FontFamily.Serif,
-                color = deepText.copy(alpha = 0.4f),
+                color = DeepText.copy(alpha = 0.4f),
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
                     .clickable(enabled = selectedOption == null) {
@@ -465,7 +403,7 @@ fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> U
             Text(
                 text = title,
                 fontSize = 14.sp,
-                color = deepText.copy(alpha = 0.5f),
+                color = DeepText.copy(alpha = 0.5f),
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.sp
@@ -478,9 +416,10 @@ fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> U
                     text = maskedSentence,
                     fontSize = 18.sp,
                     fontFamily = FontFamily.Serif,
-                    color = deepText,
+                    color = DeepText,
                     lineHeight = 28.sp,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    style = TextStyle(hyphens = Hyphens.Auto)
                 )
             } else {
                 val hint = remember(word.id) {
@@ -491,7 +430,7 @@ fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> U
                     val regex = Regex("^\\([a-zA-Z]+\\)")
                     val match = regex.find(hint)
                     if (match != null) {
-                        withStyle(style = SpanStyle(color = warmOrange, fontWeight = FontWeight.Bold)) {
+                        withStyle(style = SpanStyle(color = WarmOrange, fontWeight = FontWeight.Bold)) {
                             append(match.value)
                         }
                         append(" ")
@@ -505,24 +444,25 @@ fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> U
                     text = annotatedHint,
                     fontSize = 18.sp,
                     fontFamily = FontFamily.Serif,
-                    color = deepText,
+                    color = DeepText,
                     lineHeight = 28.sp,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    style = TextStyle(hyphens = Hyphens.Auto)
                 )
             }
 
             Spacer(modifier = Modifier.height(48.dp))
 
             val bgColor = when (evaluatedCorrect) {
-                true -> correctColor.copy(alpha = 0.15f)
-                false -> wrongColor.copy(alpha = 0.15f)
+                true -> CorrectGreen.copy(alpha = 0.15f)
+                false -> WrongRed.copy(alpha = 0.15f)
                 null -> Color.White
             }
 
             val textColor = when (evaluatedCorrect) {
-                true -> correctColor
-                false -> wrongColor
-                null -> deepText
+                true -> CorrectGreen
+                false -> WrongRed
+                null -> DeepText
             }
 
             val modifierOffset = if (evaluatedCorrect == false) shakeOffset.value else 0f
@@ -545,7 +485,7 @@ fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> U
                     .background(bgColor, RoundedCornerShape(16.dp))
                     .border(
                         width = 1.dp,
-                        color = if (bgColor != Color.White) textColor.copy(alpha = 0.5f) else deepText.copy(alpha = 0.15f),
+                        color = if (bgColor != Color.White) textColor.copy(alpha = 0.5f) else DeepText.copy(alpha = 0.15f),
                         shape = RoundedCornerShape(16.dp)
                     )
                     .padding(20.dp),
@@ -554,7 +494,7 @@ fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> U
                         if (inputText.isEmpty()) {
                             Text(
                                 text = "Type your answer",
-                                color = deepText.copy(alpha = 0.3f),
+                                color = DeepText.copy(alpha = 0.3f),
                                 fontSize = 16.sp,
                                 fontFamily = FontFamily.Serif
                             )
@@ -570,13 +510,13 @@ fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> U
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(if (inputText.isNotBlank() && evaluatedCorrect == null) deepText else deepText.copy(alpha = 0.1f))
+                    .background(if (inputText.isNotBlank() && evaluatedCorrect == null) DeepText else DeepText.copy(alpha = 0.1f))
                     .clickable(enabled = inputText.isNotBlank() && evaluatedCorrect == null) {
                         val isCorrect = inputText.trim().equals(word.word, ignoreCase = true)
                         evaluatedCorrect = isCorrect
 
-                        // 🌟 核心修复 2：提交答案（敲定对错）的瞬间，播放单词音频
-                        playAudio()
+                        // 填空/拼写模式：答对才发声
+                        if (isCorrect) playAudio()
 
                         scope.launch {
                             if (!isCorrect) {
@@ -594,7 +534,7 @@ fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> U
             ) {
                 Text(
                     text = "Submit",
-                    color = if (inputText.isNotBlank() && evaluatedCorrect == null) Color.White else deepText.copy(alpha = 0.3f),
+                    color = if (inputText.isNotBlank() && evaluatedCorrect == null) Color.White else DeepText.copy(alpha = 0.3f),
                     fontSize = 16.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Bold
@@ -607,15 +547,12 @@ fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> U
                 text = "I forget",
                 fontSize = 15.sp,
                 fontFamily = FontFamily.Serif,
-                color = deepText.copy(alpha = 0.4f),
+                color = DeepText.copy(alpha = 0.4f),
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
                     .clickable(enabled = evaluatedCorrect == null) {
                         evaluatedCorrect = false
                         inputText = word.word
-
-                        // 🌟 核心修复 3：点击忘记，自动补全正确答案的瞬间，播放单词音频
-                        playAudio()
 
                         scope.launch {
                             delay(800)
@@ -630,15 +567,11 @@ fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> U
 
 @Composable
 fun ReviewBackCard(word: WordEntity, playAudio: () -> Unit) {
-    val tornCardColor = Color(0xFFFDFBF7)
-    val deepText = Color(0xFF2C1E16)
-    val warmOrange = Color(0xFFD65A31)
-
     Column(
         modifier = Modifier
             .fillMaxSize()
             .clip(RoundedCornerShape(32.dp))
-            .background(tornCardColor)
+            .background(CardBg)
             .verticalScroll(rememberScrollState())
             .padding(vertical = 48.dp, horizontal = 24.dp)
     ) {
@@ -647,16 +580,17 @@ fun ReviewBackCard(word: WordEntity, playAudio: () -> Unit) {
             fontSize = 36.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = FontFamily.Serif,
-            color = deepText,
+            color = DeepText,
+            style = TextStyle(hyphens = Hyphens.Auto),
             modifier = Modifier.clickable { playAudio() }
         )
         if (word.note.isNotBlank()) {
             Spacer(modifier = Modifier.height(8.dp))
-            Text(word.note, fontSize = 16.sp, color = deepText.copy(alpha = 0.5f), fontFamily = FontFamily.Serif)
+            Text(word.note, fontSize = 16.sp, color = DeepText.copy(alpha = 0.5f), fontFamily = FontFamily.Serif)
         }
         Spacer(modifier = Modifier.height(24.dp))
 
-        Text(word.englishMeaning, fontSize = 18.sp, fontFamily = FontFamily.Serif, color = deepText, lineHeight = 26.sp)
+        Text(word.englishMeaning, fontSize = 18.sp, fontFamily = FontFamily.Serif, color = DeepText, lineHeight = 26.sp, style = TextStyle(hyphens = Hyphens.Auto))
         Spacer(modifier = Modifier.height(32.dp))
 
         val parts = word.sentence.split("|||")
@@ -665,15 +599,15 @@ fun ReviewBackCard(word: WordEntity, playAudio: () -> Unit) {
 
         if (example != null) {
             Row {
-                Box(modifier = Modifier.width(3.dp).height(24.dp).background(warmOrange, RoundedCornerShape(1.dp)))
+                Box(modifier = Modifier.width(3.dp).height(24.dp).background(WarmOrange, RoundedCornerShape(1.dp)))
                 Spacer(modifier = Modifier.width(12.dp))
-                Text(example, fontSize = 16.sp, fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, color = deepText.copy(alpha = 0.7f), lineHeight = 24.sp)
+                Text(example, fontSize = 16.sp, fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, color = DeepText.copy(alpha = 0.7f), lineHeight = 24.sp, style = TextStyle(hyphens = Hyphens.Auto))
             }
             Spacer(modifier = Modifier.height(24.dp))
         }
 
         if (note != null) {
-            Text("📝 Note: $note", fontSize = 15.sp, fontFamily = FontFamily.Serif, color = deepText.copy(alpha = 0.8f))
+            Text("📝 Note: $note", fontSize = 15.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.8f))
             Spacer(modifier = Modifier.height(24.dp))
         }
 

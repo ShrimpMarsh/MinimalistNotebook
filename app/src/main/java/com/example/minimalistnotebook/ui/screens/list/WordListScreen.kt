@@ -1,8 +1,5 @@
 package com.example.minimalistnotebook.ui.screens.list
 
-import android.media.AudioAttributes
-import android.media.MediaPlayer
-import android.widget.Toast
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -43,22 +40,22 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.minimalistnotebook.data.local.WordEntity
-import kotlinx.coroutines.Dispatchers
+import com.example.minimalistnotebook.ui.theme.*
+import com.example.minimalistnotebook.utils.TtsEngine
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.FileInputStream
-import java.net.HttpURLConnection
-import java.net.URL
 
 // 🌟 解析辅助函数：用于分离例句和笔记
 private fun parseSentence(raw: String): Pair<String, String> {
@@ -80,70 +77,18 @@ fun WordListScreen(
     modifier: Modifier = Modifier
 ) {
     val premiumGradient = Brush.verticalGradient(
-        colors = listOf(Color(0xFFFFF6ED), Color(0xFFEBE0D3))
+        colors = listOf(PremiumBg, GradientBottom)
     )
-    val tornCardColor = Color(0xFFFDFBF7)
-    val deepBurgundy = Color(0xFF3C120A)
-    val warmOrange = Color(0xFFD65A31)
-    val deepText = Color(0xFF2C1E16)
 
-    val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
 
     var isFlashcardMode by remember { mutableStateOf(false) }
     var editingWord by remember { mutableStateOf<WordEntity?>(null) }
 
-    val mediaPlayer = remember { MediaPlayer() }
-    DisposableEffect(Unit) {
-        onDispose {
-            mediaPlayer.release()
-        }
-    }
-
     val onPlayAudio: (String) -> Unit = remember {
-        { url ->
-            if (url.isNotBlank()) {
-                coroutineScope.launch(Dispatchers.IO) {
-                    try {
-                        val connection = URL(url).openConnection() as HttpURLConnection
-                        connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36")
-                        connection.connectTimeout = 5000
-                        connection.readTimeout = 5000
-
-                        val responseCode = connection.responseCode
-                        if (responseCode != 200) {
-                            withContext(Dispatchers.Main) {
-                                Toast.makeText(context, "网络被拒: HTTP $responseCode", Toast.LENGTH_SHORT).show()
-                            }
-                            return@launch
-                        }
-
-                        val file = File(context.cacheDir, "temp_list_audio.mp3")
-                        connection.inputStream.use { input ->
-                            file.outputStream().use { output ->
-                                input.copyTo(output)
-                            }
-                        }
-
-                        withContext(Dispatchers.Main) {
-                            try {
-                                mediaPlayer.reset()
-                                mediaPlayer.setAudioAttributes(AudioAttributes.Builder().setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
-                                FileInputStream(file).use { fis ->
-                                    mediaPlayer.setDataSource(fis.fd)
-                                }
-                                mediaPlayer.prepare()
-                                mediaPlayer.start()
-                            } catch (e: Exception) {
-                                Toast.makeText(context, "播放器异常: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    } catch (e: Exception) {
-                        withContext(Dispatchers.Main) {
-                            Toast.makeText(context, "下载失败: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }
+        { word ->
+            if (word.isNotBlank()) {
+                TtsEngine.speak(word)
             }
         }
     }
@@ -161,7 +106,7 @@ fun WordListScreen(
                     .padding(horizontal = 24.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                WordListBackButton(onClick = onBack, iconColor = deepText)
+                WordListBackButton(onClick = onBack, iconColor = DeepText)
             }
 
             Row(
@@ -178,23 +123,23 @@ fun WordListScreen(
                         fontSize = 32.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Serif,
-                        color = deepText
+                        color = DeepText
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "You have saved ${wordList.size} words",
                         fontSize = 14.sp,
                         fontFamily = FontFamily.Serif,
-                        color = deepText.copy(alpha = 0.6f)
+                        color = DeepText.copy(alpha = 0.6f)
                     )
                 }
 
                 PremiumToggleSwitch(
                     isChecked = isFlashcardMode,
                     onCheckedChange = { isFlashcardMode = it },
-                    cardColor = tornCardColor,
-                    accentColor = warmOrange,
-                    borderColor = deepText.copy(alpha = 0.1f)
+                    cardColor = CardBg,
+                    accentColor = WarmOrange,
+                    borderColor = DeepText.copy(alpha = 0.1f)
                 )
             }
 
@@ -203,7 +148,7 @@ fun WordListScreen(
             Crossfade(targetState = isFlashcardMode, label = "mode_crossfade") { isFlashcard ->
                 if (isFlashcard) {
                     if (wordList.isEmpty()) {
-                        EmptyStateText(textColor = deepText.copy(alpha = 0.5f))
+                        EmptyStateText(textColor = DeepText.copy(alpha = 0.5f))
                     } else {
                         val pagerState = rememberPagerState(pageCount = { wordList.size })
                         HorizontalPager(
@@ -214,17 +159,17 @@ fun WordListScreen(
                         ) { page ->
                             FlashcardItem(
                                 word = wordList[page],
-                                cardColor = tornCardColor,
-                                deepText = deepText,
-                                shadowColor = deepBurgundy,
-                                accentColor = warmOrange,
+                                cardColor = CardBg,
+                                DeepText = DeepText,
+                                shadowColor = DeepBurgundy,
+                                accentColor = WarmOrange,
                                 onPlayAudio = onPlayAudio
                             )
                         }
                     }
                 } else {
                     if (wordList.isEmpty()) {
-                        EmptyStateText(textColor = deepText.copy(alpha = 0.5f))
+                        EmptyStateText(textColor = DeepText.copy(alpha = 0.5f))
                     } else {
                         LazyColumn(
                             modifier = Modifier
@@ -233,13 +178,13 @@ fun WordListScreen(
                             contentPadding = PaddingValues(bottom = 80.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            items(wordList, key = { it.word }) { wordEntity ->
+                            items(wordList, key = { it.id }) { wordEntity ->
                                 WordCard(
                                     word = wordEntity,
-                                    cardColor = tornCardColor,
-                                    deepText = deepText,
-                                    shadowColor = deepBurgundy,
-                                    accentColor = warmOrange,
+                                    cardColor = CardBg,
+                                    DeepText = DeepText,
+                                    shadowColor = DeepBurgundy,
+                                    accentColor = WarmOrange,
                                     onPlayAudio = onPlayAudio,
                                     onEditClick = { editingWord = it }
                                 )
@@ -253,10 +198,10 @@ fun WordListScreen(
         if (editingWord != null) {
             EditWordSheet(
                 word = editingWord!!,
-                bgColor = Color(0xFFFFF6ED),
-                cardColor = tornCardColor,
-                deepText = deepText,
-                deepBurgundy = deepBurgundy,
+                bgColor = PremiumBg,
+                cardColor = CardBg,
+                DeepText = DeepText,
+                DeepBurgundy = DeepBurgundy,
                 onDismiss = { editingWord = null },
                 onSave = { updatedWord ->
                     onUpdateWord(updatedWord)
@@ -277,8 +222,8 @@ fun EditWordSheet(
     word: WordEntity,
     bgColor: Color,
     cardColor: Color,
-    deepText: Color,
-    deepBurgundy: Color,
+    DeepText: Color,
+    DeepBurgundy: Color,
     onDismiss: () -> Unit,
     onSave: (WordEntity) -> Unit,
     onDelete: (WordEntity) -> Unit
@@ -317,31 +262,31 @@ fun EditWordSheet(
                     fontSize = 24.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Bold,
-                    color = deepText
+                    color = DeepText
                 )
                 Text(
                     text = "Delete 🗑️",
                     fontSize = 14.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFFC62828),
+                    color = DeepRed,
                     modifier = Modifier.clickable { onDelete(word) }.padding(8.dp)
                 )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Text("Word", fontSize = 14.sp, fontFamily = FontFamily.Serif, color = deepText.copy(alpha = 0.6f), fontWeight = FontWeight.Bold)
-            PremiumEditTextField(value = editedWord, onValueChange = { editedWord = it }, cardColor = cardColor, deepText = deepText, singleLine = true)
+            Text("Word", fontSize = 14.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.6f), fontWeight = FontWeight.Bold)
+            PremiumEditTextField(value = editedWord, onValueChange = { editedWord = it }, cardColor = cardColor, DeepText = DeepText, singleLine = true)
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text("Phonetic (Optional)", fontSize = 14.sp, fontFamily = FontFamily.Serif, color = deepText.copy(alpha = 0.6f), fontWeight = FontWeight.Bold)
-            PremiumEditTextField(value = editedPhonetic, onValueChange = { editedPhonetic = it }, cardColor = cardColor, deepText = deepText, singleLine = true)
+            Text("Phonetic (Optional)", fontSize = 14.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.6f), fontWeight = FontWeight.Bold)
+            PremiumEditTextField(value = editedPhonetic, onValueChange = { editedPhonetic = it }, cardColor = cardColor, DeepText = DeepText, singleLine = true)
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text("Meanings", fontSize = 14.sp, fontFamily = FontFamily.Serif, color = deepText.copy(alpha = 0.6f), fontWeight = FontWeight.Bold)
+            Text("Meanings", fontSize = 14.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.6f), fontWeight = FontWeight.Bold)
             editedMeanings.forEachIndexed { index, meaning ->
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
@@ -351,7 +296,7 @@ fun EditWordSheet(
                         value = meaning,
                         onValueChange = { editedMeanings[index] = it },
                         cardColor = cardColor,
-                        deepText = deepText,
+                        DeepText = DeepText,
                         singleLine = false,
                         minLines = 2,
                         modifier = Modifier.weight(1f)
@@ -360,7 +305,7 @@ fun EditWordSheet(
                     Text(
                         text = "✖",
                         fontSize = 16.sp,
-                        color = deepText.copy(alpha = 0.3f),
+                        color = DeepText.copy(alpha = 0.3f),
                         modifier = Modifier.clickable { editedMeanings.removeAt(index) }.padding(8.dp)
                     )
                 }
@@ -371,19 +316,19 @@ fun EditWordSheet(
                 fontSize = 14.sp,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Bold,
-                color = deepText.copy(alpha = 0.5f),
+                color = DeepText.copy(alpha = 0.5f),
                 modifier = Modifier.clickable { editedMeanings.add("") }.padding(vertical = 8.dp)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text("Example Sentence", fontSize = 14.sp, fontFamily = FontFamily.Serif, color = deepText.copy(alpha = 0.6f), fontWeight = FontWeight.Bold)
-            PremiumEditTextField(value = editedExample, onValueChange = { editedExample = it }, cardColor = cardColor, deepText = deepText, singleLine = false, minLines = 2)
+            Text("Example Sentence", fontSize = 14.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.6f), fontWeight = FontWeight.Bold)
+            PremiumEditTextField(value = editedExample, onValueChange = { editedExample = it }, cardColor = cardColor, DeepText = DeepText, singleLine = false, minLines = 2)
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text("My Free Notes", fontSize = 14.sp, fontFamily = FontFamily.Serif, color = deepText.copy(alpha = 0.6f), fontWeight = FontWeight.Bold)
-            PremiumEditTextField(value = editedMyNotes, onValueChange = { editedMyNotes = it }, cardColor = cardColor, deepText = deepText, singleLine = false, minLines = 3)
+            Text("My Free Notes", fontSize = 14.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.6f), fontWeight = FontWeight.Bold)
+            PremiumEditTextField(value = editedMyNotes, onValueChange = { editedMyNotes = it }, cardColor = cardColor, DeepText = DeepText, singleLine = false, minLines = 3)
 
             Spacer(modifier = Modifier.height(32.dp))
 
@@ -402,7 +347,7 @@ fun EditWordSheet(
                     }
                 },
                 isPrimary = true,
-                baseColor = deepBurgundy
+                baseColor = DeepBurgundy
             )
         }
     }
@@ -412,7 +357,7 @@ fun EditWordSheet(
 fun FlashcardItem(
     word: WordEntity,
     cardColor: Color,
-    deepText: Color,
+    DeepText: Color,
     shadowColor: Color,
     accentColor: Color,
     onPlayAudio: (String) -> Unit
@@ -457,19 +402,20 @@ fun FlashcardItem(
                 .fillMaxSize()
                 .padding(end = 6.dp, bottom = 6.dp)
                 .background(cardColor, RoundedCornerShape(24.dp))
-                .border(1.dp, deepText.copy(alpha = 0.1f), RoundedCornerShape(24.dp))
+                .border(1.dp, DeepText.copy(alpha = 0.1f), RoundedCornerShape(24.dp))
                 .padding(24.dp)
         ) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 if (rotation <= 90f) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
+                        AutoFitText(
                             text = word.word,
-                            fontSize = 40.sp,
+                            maxFontSize = 40.sp,
+                            minFontSize = 24.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Serif,
-                            color = deepText,
-                            textAlign = TextAlign.Center
+                            color = DeepText,
+                            modifier = Modifier.fillMaxWidth()
                         )
                         Spacer(modifier = Modifier.height(12.dp))
 
@@ -479,19 +425,17 @@ fun FlashcardItem(
                                     text = word.note,
                                     fontSize = 18.sp,
                                     fontFamily = FontFamily.Serif,
-                                    color = deepText.copy(alpha = 0.6f)
+                                    color = DeepText.copy(alpha = 0.6f)
                                 )
                             }
-                            if (word.audioUrl.isNotBlank()) {
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Box(
-                                    modifier = Modifier
-                                        .clickable { onPlayAudio(word.audioUrl) }
-                                        .background(accentColor.copy(alpha = 0.1f), CircleShape)
-                                        .padding(6.dp),
-                                    contentAlignment = Alignment.Center
-                                ) { Text("🔊", fontSize = 14.sp) }
-                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Box(
+                                modifier = Modifier
+                                    .clickable { onPlayAudio(word.word) }
+                                    .background(accentColor.copy(alpha = 0.1f), CircleShape)
+                                    .padding(6.dp),
+                                contentAlignment = Alignment.Center
+                            ) { Text("🔊", fontSize = 14.sp) }
                         }
                     }
                 } else {
@@ -526,7 +470,7 @@ fun FlashcardItem(
                                         text = word.chineseMeaning,
                                         fontSize = 17.sp,
                                         fontFamily = FontFamily.Serif,
-                                        color = deepText,
+                                        color = DeepText,
                                         lineHeight = 26.sp,
                                         textAlign = TextAlign.Start
                                     )
@@ -544,16 +488,17 @@ fun FlashcardItem(
                                             text = "• $def",
                                             fontSize = 16.sp,
                                             fontFamily = FontFamily.Serif,
-                                            color = deepText,
+                                            color = DeepText,
                                             lineHeight = 24.sp,
-                                            textAlign = TextAlign.Start
+                                            textAlign = TextAlign.Start,
+                                            style = TextStyle(hyphens = Hyphens.Auto)
                                         )
                                         if (index < defs.size - 1) Spacer(modifier = Modifier.height(8.dp))
                                     }
 
                                     if (parsedData.first.isNotBlank() || parsedData.second.isNotBlank()) {
                                         Spacer(modifier = Modifier.height(16.dp))
-                                        HorizontalDivider(color = deepText.copy(alpha = 0.05f), thickness = 1.dp)
+                                        HorizontalDivider(color = DeepText.copy(alpha = 0.05f), thickness = 1.dp)
                                         Spacer(modifier = Modifier.height(16.dp))
                                     }
 
@@ -566,8 +511,9 @@ fun FlashcardItem(
                                                 fontSize = 15.sp,
                                                 fontFamily = FontFamily.Serif,
                                                 fontStyle = FontStyle.Italic,
-                                                color = deepText.copy(alpha = 0.7f),
-                                                lineHeight = 22.sp
+                                                color = DeepText.copy(alpha = 0.7f),
+                                                lineHeight = 22.sp,
+                                                style = TextStyle(hyphens = Hyphens.Auto)
                                             )
                                         }
                                     }
@@ -577,9 +523,10 @@ fun FlashcardItem(
                                             text = "📝 Note: ${parsedData.second}",
                                             fontSize = 15.sp,
                                             fontFamily = FontFamily.Serif,
-                                            color = deepText.copy(alpha = 0.6f),
+                                            color = DeepText.copy(alpha = 0.6f),
                                             lineHeight = 22.sp,
-                                            textAlign = TextAlign.Start
+                                            textAlign = TextAlign.Start,
+                                            style = TextStyle(hyphens = Hyphens.Auto)
                                         )
                                     }
 
@@ -590,7 +537,7 @@ fun FlashcardItem(
                                             text = "Hold to peek translation",
                                             fontSize = 11.sp,
                                             fontFamily = FontFamily.Serif,
-                                            color = deepText.copy(alpha = 0.3f),
+                                            color = DeepText.copy(alpha = 0.3f),
                                             modifier = Modifier.fillMaxWidth(),
                                             textAlign = TextAlign.Center
                                         )
@@ -607,7 +554,7 @@ fun FlashcardItem(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun WordCard(word: WordEntity, cardColor: Color, deepText: Color, shadowColor: Color, accentColor: Color, onPlayAudio: (String) -> Unit, onEditClick: (WordEntity) -> Unit) {
+fun WordCard(word: WordEntity, cardColor: Color, DeepText: Color, shadowColor: Color, accentColor: Color, onPlayAudio: (String) -> Unit, onEditClick: (WordEntity) -> Unit) {
     val parsedData = remember(word.sentence) { parseSentence(word.sentence) }
     var isPeeking by remember { mutableStateOf(false) }
 
@@ -633,7 +580,7 @@ fun WordCard(word: WordEntity, cardColor: Color, deepText: Color, shadowColor: C
                 .fillMaxWidth()
                 .padding(end = 4.dp, bottom = 4.dp)
                 .background(cardColor, RoundedCornerShape(16.dp))
-                .border(1.dp, deepText.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
+                .border(1.dp, DeepText.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
                 .padding(16.dp)
         ) {
             Row(
@@ -641,12 +588,15 @@ fun WordCard(word: WordEntity, cardColor: Color, deepText: Color, shadowColor: C
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(
+                AutoFitText(
                     text = word.word,
-                    fontSize = 24.sp,
+                    maxFontSize = 24.sp,
+                    minFontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Serif,
-                    color = deepText
+                    color = DeepText,
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp)
                 )
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -655,7 +605,7 @@ fun WordCard(word: WordEntity, cardColor: Color, deepText: Color, shadowColor: C
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Serif,
-                        color = deepText.copy(alpha = 0.5f)
+                        color = DeepText.copy(alpha = 0.5f)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
@@ -677,19 +627,17 @@ fun WordCard(word: WordEntity, cardColor: Color, deepText: Color, shadowColor: C
                         text = word.note,
                         fontSize = 14.sp,
                         fontFamily = FontFamily.Serif,
-                        color = deepText.copy(alpha = 0.6f)
+                        color = DeepText.copy(alpha = 0.6f)
                     )
                 }
-                if (word.audioUrl.isNotBlank()) {
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Box(
-                        modifier = Modifier
-                            .clickable { onPlayAudio(word.audioUrl) }
-                            .background(accentColor.copy(alpha = 0.1f), CircleShape)
-                            .padding(4.dp),
-                        contentAlignment = Alignment.Center
-                    ) { Text("🔊", fontSize = 12.sp) }
-                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Box(
+                    modifier = Modifier
+                        .clickable { onPlayAudio(word.word) }
+                        .background(accentColor.copy(alpha = 0.1f), CircleShape)
+                        .padding(4.dp),
+                    contentAlignment = Alignment.Center
+                ) { Text("🔊", fontSize = 12.sp) }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -719,7 +667,7 @@ fun WordCard(word: WordEntity, cardColor: Color, deepText: Color, shadowColor: C
                             text = word.chineseMeaning,
                             fontSize = 15.sp,
                             fontFamily = FontFamily.Serif,
-                            color = deepText,
+                            color = DeepText,
                             lineHeight = 22.sp,
                             textAlign = TextAlign.Start
                         )
@@ -738,8 +686,9 @@ fun WordCard(word: WordEntity, cardColor: Color, deepText: Color, shadowColor: C
                                         text = defs[page],
                                         fontSize = 14.sp,
                                         fontFamily = FontFamily.Serif,
-                                        color = deepText,
+                                        color = DeepText,
                                         lineHeight = 22.sp,
+                                        style = TextStyle(hyphens = Hyphens.Auto),
                                         modifier = Modifier.verticalScroll(rememberScrollState())
                                     )
                                 }
@@ -750,7 +699,7 @@ fun WordCard(word: WordEntity, cardColor: Color, deepText: Color, shadowColor: C
                                         horizontalArrangement = Arrangement.Center
                                     ) {
                                         repeat(defs.size) { iteration ->
-                                            val color = if (pagerState.currentPage == iteration) deepText.copy(alpha = 0.6f) else deepText.copy(alpha = 0.15f)
+                                            val color = if (pagerState.currentPage == iteration) DeepText.copy(alpha = 0.6f) else DeepText.copy(alpha = 0.15f)
                                             Box(
                                                 modifier = Modifier.padding(horizontal = 2.dp).size(5.dp).background(color, CircleShape)
                                             )
@@ -770,8 +719,9 @@ fun WordCard(word: WordEntity, cardColor: Color, deepText: Color, shadowColor: C
                                     fontSize = 13.sp,
                                     fontFamily = FontFamily.Serif,
                                     fontStyle = FontStyle.Italic,
-                                    color = deepText.copy(alpha = 0.7f),
-                                    lineHeight = 20.sp
+                                    color = DeepText.copy(alpha = 0.7f),
+                                    lineHeight = 20.sp,
+                                    style = TextStyle(hyphens = Hyphens.Auto)
                                 )
                             }
                         }
@@ -782,8 +732,9 @@ fun WordCard(word: WordEntity, cardColor: Color, deepText: Color, shadowColor: C
                                 text = "📝 ${parsedData.second}",
                                 fontSize = 13.sp,
                                 fontFamily = FontFamily.Serif,
-                                color = deepText.copy(alpha = 0.5f),
-                                lineHeight = 20.sp
+                                color = DeepText.copy(alpha = 0.5f),
+                                lineHeight = 20.sp,
+                                style = TextStyle(hyphens = Hyphens.Auto)
                             )
                         }
 
@@ -793,7 +744,7 @@ fun WordCard(word: WordEntity, cardColor: Color, deepText: Color, shadowColor: C
                                 text = "Hold card to peek translation",
                                 fontSize = 11.sp,
                                 fontFamily = FontFamily.Serif,
-                                color = deepText.copy(alpha = 0.3f),
+                                color = DeepText.copy(alpha = 0.3f),
                                 modifier = Modifier.fillMaxWidth(),
                                 textAlign = TextAlign.Center
                             )
@@ -826,7 +777,7 @@ private fun PremiumEditTextField(
     value: String,
     onValueChange: (String) -> Unit,
     cardColor: Color,
-    deepText: Color,
+    DeepText: Color,
     singleLine: Boolean,
     minLines: Int = 1,
     modifier: Modifier = Modifier
@@ -836,7 +787,7 @@ private fun PremiumEditTextField(
             .fillMaxWidth()
             .padding(top = 8.dp)
             .background(cardColor, RoundedCornerShape(12.dp))
-            .border(1.dp, deepText.copy(alpha = 0.15f), RoundedCornerShape(12.dp))
+            .border(1.dp, DeepText.copy(alpha = 0.15f), RoundedCornerShape(12.dp))
             .padding(16.dp)
     ) {
         BasicTextField(
@@ -845,7 +796,7 @@ private fun PremiumEditTextField(
             singleLine = singleLine,
             minLines = minLines,
             textStyle = TextStyle(
-                color = deepText,
+                color = DeepText,
                 fontSize = 16.sp,
                 fontFamily = FontFamily.Serif,
                 lineHeight = 24.sp
@@ -942,4 +893,50 @@ private fun PremiumToggleSwitch(isChecked: Boolean, onCheckedChange: (Boolean) -
             )
         }
     }
+}
+
+// =====================================================================
+// 🌟 自适应字号 + 智能换行组件
+// =====================================================================
+
+@Composable
+private fun AutoFitText(
+    text: String,
+    maxFontSize: androidx.compose.ui.unit.TextUnit,
+    minFontSize: androidx.compose.ui.unit.TextUnit,
+    fontWeight: FontWeight,
+    fontFamily: FontFamily,
+    color: Color,
+    textAlign: TextAlign = TextAlign.Center,
+    modifier: Modifier = Modifier
+) {
+    var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+    var currentFontSize by remember { mutableFloatStateOf(maxFontSize.value) }
+    var attempt by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(textLayoutResult, attempt) {
+        val layout = textLayoutResult
+        if (layout != null && layout.lineCount > 1 && currentFontSize > minFontSize.value) {
+            currentFontSize = (currentFontSize - 2f).coerceAtLeast(minFontSize.value)
+        }
+    }
+
+    Text(
+        text = text,
+        fontSize = currentFontSize.sp,
+        fontWeight = fontWeight,
+        fontFamily = fontFamily,
+        color = color,
+        textAlign = textAlign,
+        softWrap = true,
+        overflow = TextOverflow.Visible,
+        style = TextStyle(hyphens = Hyphens.Auto),
+        onTextLayout = { result ->
+            if (textLayoutResult != result) {
+                textLayoutResult = result
+                attempt++
+            }
+        },
+        modifier = modifier
+    )
 }

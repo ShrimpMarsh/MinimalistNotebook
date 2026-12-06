@@ -3,14 +3,27 @@ package com.example.minimalistnotebook.receiver
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.example.minimalistnotebook.service.MemoryGuardianService
+import com.example.minimalistnotebook.data.ReminderPreferences
+import com.example.minimalistnotebook.service.ReminderScheduler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 class BootReceiver : BroadcastReceiver() {
+
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
     override fun onReceive(context: Context, intent: Intent) {
-        // 当手机重启完毕时，系统会发送 BOOT_COMPLETED 广播
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-            // 自动唤醒记忆胶囊服务，挂载灵动岛
-            MemoryGuardianService.start(context)
+            scope.launch {
+                val prefs = ReminderPreferences(context)
+                val settings = prefs.settings.first()
+                if (settings.enabled) {
+                    ReminderScheduler.schedule(context, settings.hour, settings.minute)
+                }
+            }
         }
     }
 }

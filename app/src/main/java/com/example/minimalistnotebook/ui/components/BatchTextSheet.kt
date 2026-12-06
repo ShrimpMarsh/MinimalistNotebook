@@ -11,7 +11,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import com.example.minimalistnotebook.ui.theme.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -28,16 +31,12 @@ fun BatchTextSheet(
     var text by remember { mutableStateOf(initialText) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    // 🌟 统一的高级色彩规范
-    val premiumBgColor = Color(0xFFFFF6ED) // 奶油暖白底色
-    val tornCardColor = Color(0xFFFDFBF7)
-    val deepText = Color(0xFF2C1E16)       // 深咖色文字
-    val deepBurgundy = Color(0xFF3C120A)   // 深勃艮第红
+    // 统一的高级色彩规范 — 从 Theme 导入
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = premiumBgColor // 🌟 升级弹窗底色
+        containerColor = PremiumBg
     ) {
         Column(
             modifier = Modifier
@@ -50,14 +49,14 @@ fun BatchTextSheet(
                 fontSize = 24.sp,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Bold,
-                color = deepText
+                color = DeepText
             )
 
             Text(
                 text = "Separate words with spaces, commas, or new lines.",
                 fontSize = 14.sp,
                 fontFamily = FontFamily.Serif,
-                color = deepText.copy(alpha = 0.6f),
+                color = DeepText.copy(alpha = 0.6f),
                 modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
             )
 
@@ -65,14 +64,14 @@ fun BatchTextSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(200.dp)
-                    .background(tornCardColor, RoundedCornerShape(16.dp))
-                    .border(1.dp, deepText.copy(alpha = 0.1f), RoundedCornerShape(16.dp)) // 🌟 极细的浅色边框
+                    .background(CardBg, RoundedCornerShape(16.dp))
+                    .border(1.dp, DeepText.copy(alpha = 0.1f), RoundedCornerShape(16.dp)) // 🌟 极细的浅色边框
                     .padding(16.dp)
             ) {
                 if (text.isEmpty()) {
                     Text(
                         text = "e.g.\napple\nbanana, cherry\ndog",
-                        color = deepText.copy(alpha = 0.3f),
+                        color = DeepText.copy(alpha = 0.3f),
                         fontFamily = FontFamily.Serif,
                         fontSize = 16.sp
                     )
@@ -81,7 +80,7 @@ fun BatchTextSheet(
                     value = text,
                     onValueChange = { text = it },
                     textStyle = TextStyle(
-                        color = deepText,
+                        color = DeepText,
                         fontSize = 16.sp,
                         fontFamily = FontFamily.Serif,
                         lineHeight = 24.sp
@@ -92,12 +91,17 @@ fun BatchTextSheet(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // 🌟 替换为高级胶囊按钮
+            // 液态玻璃 Smart Import 按钮
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(60.dp)
-                    .background(deepBurgundy, CircleShape)
+                    .height(54.dp)
+                    .graphicsLayer {
+                        shadowElevation = 6.dp.toPx()
+                        shape = RoundedCornerShape(27.dp)
+                        clip = true
+                    }
+                    .background(DeepBurgundy, RoundedCornerShape(27.dp))
                     .clickable {
                         val words = text.split(Regex("[\\s,;，；\n]+"))
                             .filter { it.isNotBlank() }
@@ -111,7 +115,39 @@ fun BatchTextSheet(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Text("Smart Import", fontSize = 18.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = Color.White)
+                // 高光层
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.White.copy(alpha = 0.22f),
+                                    Color.White.copy(alpha = 0.06f),
+                                    Color.White.copy(alpha = 0.10f),
+                                ),
+                                startY = 0f,
+                                endY = Float.POSITIVE_INFINITY
+                            ),
+                            RoundedCornerShape(27.dp)
+                        )
+                )
+                // 边缘光
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .border(
+                            width = 1.dp,
+                            brush = Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.White.copy(alpha = 0.35f),
+                                    Color.White.copy(alpha = 0.05f)
+                                )
+                            ),
+                            shape = RoundedCornerShape(27.dp)
+                        )
+                )
+                Text("Smart Import", fontSize = 16.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = Color.White)
             }
         }
     }
