@@ -29,12 +29,7 @@ interface WordDao {
     @Query("SELECT * FROM words ORDER BY id DESC")
     fun getAllWords(): Flow<List<WordEntity>>
 
-    // 5. 【核心算法前置】筛选出需要复习的单词！
-    // 找出 Level < 9 且下次复习时间 <= 当前时间的单词
-    @Query("SELECT * FROM words WHERE level < 9 AND nextReviewTime <= :currentTimeMillis")
-    fun getWordsToReview(currentTimeMillis: Long): Flow<List<WordEntity>>
-
-    // 🌟 新增：用于后台闹钟/推送引擎的一次性静态查询，修复 Receiver 报错
+    // 5. 用于后台闹钟/推送引擎的一次性静态查询，修复 Receiver 报错
     @Query("SELECT * FROM words")
     suspend fun getAllWordsSync(): List<WordEntity>
 }

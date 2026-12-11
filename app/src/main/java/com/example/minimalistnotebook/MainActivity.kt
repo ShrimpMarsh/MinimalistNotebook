@@ -11,9 +11,21 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.minimalistnotebook.data.ReminderPreferences
+import com.example.minimalistnotebook.data.WordExportImport
+import com.example.minimalistnotebook.data.WordPackResult
 import com.example.minimalistnotebook.data.local.AppDatabase
 import com.example.minimalistnotebook.service.ReminderScheduler
 import com.example.minimalistnotebook.ui.WordViewModel
@@ -22,12 +34,10 @@ import com.example.minimalistnotebook.ui.screens.AddWordScreen
 import com.example.minimalistnotebook.ui.screens.dashboard.DashboardScreen
 import com.example.minimalistnotebook.ui.screens.list.WordListScreen
 import com.example.minimalistnotebook.ui.screens.settings.SettingsScreen
-import com.example.minimalistnotebook.ui.theme.MinimalistNotebookTheme
+import com.example.minimalistnotebook.ui.theme.*
 import com.example.minimalistnotebook.utils.TtsEngine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
 
@@ -129,6 +139,8 @@ class MainActivity : ComponentActivity() {
                             com.example.minimalistnotebook.ui.screens.ReviewScreen(
                                 uiState = reviewUiState,
                                 onSubmitAnswer = { isCorrect -> viewModel.submitAnswer(isCorrect) },
+                                onTypedSubmit = { input -> viewModel.submitTypedAnswer(input) },
+                                onUndoWrongAnswer = { viewModel.undoWrongAnswer() },
                                 onSwipeNext = { viewModel.swipeNext() },
                                 onSwipePrevious = { viewModel.swipePrevious() },
                                 onExit = { currentScreen = "dashboard" }
@@ -140,7 +152,11 @@ class MainActivity : ComponentActivity() {
 
                             val formState by viewModel.formState.collectAsState()
 
-                            // 文件选择器：导入预置词库或用户备份 JSON
+                            // 文件选择器：导入词库包或用户备份 JSON
+                            var showWordPackDialog by remember { mutableStateOf(false) }
+                            var wordPackPreview by remember { mutableStateOf<WordPackResult?>(null) }
+                            var wordPackJsonText by remember { mutableStateOf("") }
+
                             val wordPackLauncher = rememberLauncherForActivityResult(
                                 contract = ActivityResultContracts.OpenDocument()
                             ) { uri ->
@@ -150,24 +166,96 @@ class MainActivity : ComponentActivity() {
                                             val reader = BufferedReader(InputStreamReader(context.contentResolver.openInputStream(uri)))
                                             val jsonText = reader.readText()
                                             reader.close()
-                                            // 兼容两种格式：直接数组 [{...}] 或 {"words": [{...}]}
-                                            val arr = try {
-                                                JSONArray(jsonText)
-                                            } catch (_: Exception) {
-                                                JSONObject(jsonText).optJSONArray("words")
-                                            }
-                                            if (arr != null && arr.length() > 0) {
-                                                viewModel.importStarterPack(arr.toString())
-                                                Toast.makeText(context, "Imported ${arr.length()} words", Toast.LENGTH_SHORT).show()
-                                                currentScreen = "dashboard"
-                                            } else {
-                                                Toast.makeText(context, "Invalid word pack", Toast.LENGTH_SHORT).show()
+
+                                            val existingWordSet = wordList.map { it.word.lowercase() }.toSet()
+                                            viewModel.previewWordPack(jsonText, existingWordSet) { preview ->
+                                                if (preview != null && preview.totalCount > 0) {
+                                                    wordPackPreview = preview
+                                                    wordPackJsonText = jsonText
+                                                    showWordPackDialog = true
+                                                } else {
+                                                    Toast.makeText(context, "Invalid word pack", Toast.LENGTH_SHORT).show()
+                                                }
                                             }
                                         } catch (e: Exception) {
                                             Toast.makeText(context, "Import failed: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 }
+                            }
+
+                            // 词库导入预览确认弹窗
+                            val currentPreview = wordPackPreview
+                            if (showWordPackDialog && currentPreview != null) {
+                                AlertDialog(
+                                    onDismissRequest = { showWordPackDialog = false; wordPackPreview = null },
+                                    title = {
+                                        Text(
+                                            text = currentPreview.packName,
+                                            fontFamily = FontFamily.Serif,
+                                            fontWeight = FontWeight.Bold,
+                                            color = DeepText
+                                        )
+                                    },
+                                    text = {
+                                        Column {
+                                            Text(
+                                                text = "This pack contains ${currentPreview.totalCount} words.",
+                                                fontFamily = FontFamily.Serif,
+                                                color = DeepText,
+                                                fontSize = 14.sp
+                                            )
+                                            if (currentPreview.duplicateCount > 0) {
+                                                Spacer(modifier = Modifier.height(6.dp))
+                                                Text(
+                                                    text = "${currentPreview.duplicateCount} already exist in your notebook, will be skipped.",
+                                                    fontFamily = FontFamily.Serif,
+                                                    fontSize = 13.sp,
+                                                    color = SlateGray
+                                                )
+                                            }
+                                            if (currentPreview.invalidCount > 0) {
+                                                Spacer(modifier = Modifier.height(6.dp))
+                                                Text(
+                                                    text = "${currentPreview.invalidCount} entries skipped (empty word).",
+                                                    fontFamily = FontFamily.Serif,
+                                                    fontSize = 13.sp,
+                                                    color = WrongRed
+                                                )
+                                            }
+                                        }
+                                    },
+                                    confirmButton = {
+                                        Text(
+                                            text = "Import",
+                                            modifier = Modifier
+                                                .clickable {
+                                                    val wordSet = wordList.map { w -> w.word.lowercase() }.toSet()
+                                                    val newWords = currentPreview.words.filter { it.word.lowercase() !in wordSet }
+                                                    viewModel.confirmImportWordPack(newWords) { count ->
+                                                        Toast.makeText(context, "Imported $count words", Toast.LENGTH_SHORT).show()
+                                                    }
+                                                    showWordPackDialog = false
+                                                    wordPackPreview = null
+                                                }
+                                                .padding(12.dp),
+                                            fontFamily = FontFamily.Serif,
+                                            fontWeight = FontWeight.Bold,
+                                            color = WarmOrange
+                                        )
+                                    },
+                                    dismissButton = {
+                                        Text(
+                                            text = "Cancel",
+                                            modifier = Modifier
+                                                .clickable { showWordPackDialog = false; wordPackPreview = null }
+                                                .padding(12.dp),
+                                            fontFamily = FontFamily.Serif,
+                                            color = DeepText.copy(alpha = 0.6f)
+                                        )
+                                    },
+                                    containerColor = PremiumBg
+                                )
                             }
 
                             AddWordScreen(
@@ -182,7 +270,7 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onBatchSave = { words ->
                                     viewModel.batchSaveWords(words)
-                                    Toast.makeText(context, "已批量导入 ${words.size} 个单词", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Imported ${words.size} words", Toast.LENGTH_SHORT).show()
                                     currentScreen = "dashboard"
                                 },
                                 onLoadWordPack = {

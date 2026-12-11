@@ -101,7 +101,7 @@ fun DashboardScreen(
                         out.write(json.toByteArray())
                     }
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "导出成功", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Export completed", Toast.LENGTH_SHORT).show()
                     }
                     // 记录备份日期
                     if (reminderPrefs != null) {
@@ -139,7 +139,8 @@ fun DashboardScreen(
     }
 
     val totalWords = wordList.size
-    val toReviewCount = wordList.count { it.level < 9 && it.nextReviewTime <= currentRealTime }
+    val toReviewCount = wordList.count { it.nextReviewTime <= currentRealTime }
+    val noDefinitionCount = wordList.count { it.englishMeaning.isBlank() }
 
     val premiumGradient = Brush.verticalGradient(
         colors = listOf(PremiumBg, GradientBottom)
@@ -523,28 +524,28 @@ fun DashboardScreen(
         if (showImportDialog && importPreview != null) {
             AlertDialog(
                 onDismissRequest = { showImportDialog = false; importPreview = null },
-                title = { Text("确认导入", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = DeepText) },
+                title = { Text("Import Data", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = DeepText) },
                 text = {
                     Text(
-                        "将导入所选文件中的数据。导入不会覆盖已有词条。",
+                        "Import the selected file. Existing words will not be overwritten.",
                         fontFamily = FontFamily.Serif, color = DeepText, fontSize = 14.sp
                     )
                 },
                 confirmButton = {
                     Text(
-                        "导入",
+                        "Import",
                         modifier = Modifier.clickable {
                             onImport(importPreview!!)
                             showImportDialog = false
                             importPreview = null
-                            Toast.makeText(context, "导入完成", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Import completed", Toast.LENGTH_SHORT).show()
                         }.padding(12.dp),
                         fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = WarmOrange
                     )
                 },
                 dismissButton = {
                     Text(
-                        "取消",
+                        "Cancel",
                         modifier = Modifier.clickable { showImportDialog = false; importPreview = null }
                             .padding(12.dp),
                         fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.6f)
@@ -590,8 +591,8 @@ fun DashboardScreen(
                     ) {
                         Text("⚠️ ", fontSize = 14.sp)
                         Text(
-                            text = if (backupSnackbarDays < 0) "你还未备份过数据，点此导出"
-                                   else "已 $backupSnackbarDays 天未备份，点此导出",
+                            text = if (backupSnackbarDays < 0) "No backup found — tap to export"
+                                   else "$backupSnackbarDays days since last backup — tap to export",
                             fontSize = 14.sp,
                             fontFamily = FontFamily.Serif,
                             fontWeight = FontWeight.Medium,

@@ -47,6 +47,7 @@ import com.example.minimalistnotebook.ui.QuestionType
 import com.example.minimalistnotebook.ui.ReviewUiState
 import com.example.minimalistnotebook.ui.theme.*
 import com.example.minimalistnotebook.utils.TtsEngine
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -54,6 +55,8 @@ import kotlinx.coroutines.launch
 fun ReviewScreen(
     uiState: ReviewUiState,
     onSubmitAnswer: (Boolean) -> Unit,
+    onTypedSubmit: (String) -> Unit,
+    onUndoWrongAnswer: () -> Unit,
     onSwipeNext: () -> Unit,
     onSwipePrevious: () -> Unit,
     onExit: () -> Unit
@@ -73,12 +76,15 @@ fun ReviewScreen(
         }
     }
 
-    // 选择题模式下自动发音
+    // 选择题模式下自动发音 (T1 和 T2 都自动发音)
     LaunchedEffect(uiState.currentWord?.id) {
-        if (!uiState.isFinished && uiState.questionType == QuestionType.CHOICE) {
+        if (!uiState.isFinished && uiState.questionType in listOf(QuestionType.CHOICE, QuestionType.REVERSE_CHOICE)) {
             playAudio()
         }
     }
+
+    // 切换题型时重置单词的字号动画状态
+    var wordScaleModifier by remember(uiState.questionType, uiState.currentWord?.id) { mutableStateOf(1f) }
 
     val offsetX = remember { Animatable(0f) }
     val rotationY = remember { Animatable(0f) }
@@ -180,7 +186,7 @@ fun ReviewScreen(
                         }
                 ) {
                     if (rotationY.value <= 90f) {
-                        ReviewFrontCard(word, uiState, playAudio, onSubmitAnswer)
+                        ReviewFrontCard(word, uiState, playAudio, onSubmitAnswer, onTypedSubmit, onUndoWrongAnswer)
                     } else {
                         Box(modifier = Modifier.fillMaxSize().graphicsLayer { this.rotationY = 180f }) {
                             ReviewBackCard(word, playAudio)
@@ -216,13 +222,7 @@ fun ReviewScreen(
                         }
                     }
                 } else {
-                    Text(
-                        text = "Choose the correct answer",
-                        fontSize = 12.sp,
-                        fontFamily = FontFamily.Serif,
-                        color = DeepText.copy(alpha = 0.3f),
-                        letterSpacing = 1.sp
-                    )
+                    // 答题时底栏保持空白，提示已上移到卡片顶部
                 }
             }
         }
@@ -261,7 +261,14 @@ fun HandDrawnArrow(isLeft: Boolean) {
 }
 
 @Composable
-fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> Unit, onSubmit: (Boolean) -> Unit) {
+fun ReviewFrontCard(
+    word: WordEntity,
+    uiState: ReviewUiState,
+    playAudio: () -> Unit,
+    onSubmit: (Boolean) -> Unit,
+    onTypedSubmit: (String) -> Unit,
+    onUndoWrongAnswer: () -> Unit
+) {
     var selectedOption by remember(word.id) { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val shakeOffset = remember { Animatable(0f) }
@@ -275,294 +282,460 @@ fun ReviewFrontCard(word: WordEntity, uiState: ReviewUiState, playAudio: () -> U
             .padding(vertical = 48.dp, horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        if (uiState.questionType == QuestionType.CHOICE) {
-            Text(
-                word.word,
-                fontSize = 40.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Serif,
-                color = DeepText,
-                style = TextStyle(hyphens = Hyphens.Auto),
-                modifier = Modifier.clickable { playAudio() }
-            )
-            if (word.note.isNotBlank()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(word.note, fontSize = 18.sp, color = DeepText.copy(alpha = 0.5f), fontFamily = FontFamily.Serif)
-            }
-            Spacer(modifier = Modifier.height(48.dp))
+        when (uiState.questionType) {
+            QuestionType.CHOICE -> ChoiceQuestionContent(word, uiState, playAudio, selectedOption, shakeOffset, scope, onSubmit) { selectedOption = it }
+            QuestionType.REVERSE_CHOICE -> ReverseChoiceContent(word, uiState, playAudio, selectedOption, shakeOffset, scope, onSubmit) { selectedOption = it }
+            QuestionType.SPELLING -> SpellingContent(word, uiState, playAudio, shakeOffset, scope, onSubmit, onTypedSubmit, onUndoWrongAnswer, isFillBlank = false)
+            QuestionType.FILL_BLANK -> SpellingContent(word, uiState, playAudio, shakeOffset, scope, onSubmit, onTypedSubmit, onUndoWrongAnswer, isFillBlank = true)
+        }
+    }
+}
 
-            uiState.choiceOptions.forEach { option ->
-                val isCorrect = word.englishMeaning.split("\n").map { it.trim() }.contains(option.trim())
-                val isSelected = option == selectedOption
+// ==================== T1: Forward Choice ====================
 
-                val bgColor = when {
-                    selectedOption != null && isCorrect -> CorrectGreen.copy(alpha = 0.15f)
-                    isSelected && !isCorrect -> WrongRed.copy(alpha = 0.15f)
-                    else -> Color.White
-                }
+@Composable
+fun ChoiceQuestionContent(
+    word: WordEntity,
+    uiState: ReviewUiState,
+    playAudio: () -> Unit,
+    selectedOption: String?,
+    shakeOffset: Animatable<Float, AnimationVector1D>,
+    scope: CoroutineScope,
+    onSubmit: (Boolean) -> Unit,
+    onSelect: (String?) -> Unit
+) {
+    // 单词居中，可点击发声，字号适中（30sp），不抢视线
+    Text(
+        word.word,
+        fontSize = 30.sp,
+        fontWeight = FontWeight.Bold,
+        fontFamily = FontFamily.Serif,
+        color = DeepText,
+        style = TextStyle(hyphens = Hyphens.Auto),
+        modifier = Modifier.clickable { playAudio() }
+    )
+    if (word.note.isNotBlank()) {
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(word.note, fontSize = 16.sp, color = DeepText.copy(alpha = 0.5f), fontFamily = FontFamily.Serif)
+    }
+    Spacer(modifier = Modifier.height(28.dp))
 
-                val textColor = when {
-                    selectedOption != null && isCorrect -> CorrectGreen
-                    isSelected && !isCorrect -> WrongRed
-                    else -> DeepText
-                }
+    // 任务说明——天然分割线
+    Text(
+        text = "Select the correct definition",
+        fontSize = 16.sp,
+        color = DeepText.copy(alpha = 0.55f),
+        fontFamily = FontFamily.Serif,
+        fontWeight = FontWeight.Normal
+    )
+    Spacer(modifier = Modifier.height(24.dp))
 
-                val modifierOffset = if (isSelected && !isCorrect) shakeOffset.value else 0f
+    uiState.choiceOptions.forEach { option ->
+        val isCorrect = word.englishMeaning.split("\n").map { it.trim() }.contains(option.trim())
+        val isSelected = option == selectedOption
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 16.dp)
-                        .offset(x = modifierOffset.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(bgColor)
-                        .border(
-                            width = 1.dp,
-                            color = if (bgColor != Color.White) textColor.copy(alpha = 0.5f) else Color.Transparent,
-                            shape = RoundedCornerShape(16.dp)
-                        )
-                        .clickable(enabled = selectedOption == null) {
-                            selectedOption = option
-                            // 答对时播放发音
-                            if (isCorrect) {
-                                playAudio()
-                            }
-                            scope.launch {
-                                if (!isCorrect) {
-                                    shakeOffset.animateTo(15f, tween(50))
-                                    shakeOffset.animateTo(-15f, tween(50))
-                                    shakeOffset.animateTo(15f, tween(50))
-                                    shakeOffset.animateTo(0f, tween(50))
-                                }
-                                delay(800)
-                                onSubmit(isCorrect)
-                            }
-                        }
-                        .padding(20.dp),
-                    contentAlignment = Alignment.CenterStart
-                ) {
-                    val annotatedOption = buildAnnotatedString {
-                        val regex = Regex("^\\([a-zA-Z]+\\)")
-                        val match = regex.find(option.trim())
-                        if (match != null) {
-                            withStyle(style = SpanStyle(color = WarmOrange, fontWeight = FontWeight.Bold)) {
-                                append(match.value)
-                            }
-                            append(" ")
-                            append(option.trim().substring(match.range.last + 1).trim())
-                        } else {
-                            append(option.trim())
-                        }
+        val bgColor = when {
+            selectedOption != null && isCorrect -> CorrectGreen.copy(alpha = 0.15f)
+            isSelected && !isCorrect -> WrongRed.copy(alpha = 0.15f)
+            else -> Color.White
+        }
+
+        val textColor = when {
+            selectedOption != null && isCorrect -> CorrectGreen
+            isSelected && !isCorrect -> WrongRed
+            else -> DeepText
+        }
+
+        val modifierOffset = if (isSelected && !isCorrect) shakeOffset.value else 0f
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp)
+                .offset(x = modifierOffset.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(bgColor)
+                .border(
+                    width = 1.dp,
+                    color = if (bgColor != Color.White) textColor.copy(alpha = 0.5f) else Color.Transparent,
+                    shape = RoundedCornerShape(16.dp)
+                )
+                .clickable(enabled = selectedOption == null) {
+                    onSelect(option)
+                    if (isCorrect) {
+                        playAudio()
                     }
-
-                    Text(
-                        text = annotatedOption,
-                        fontSize = 15.sp,
-                        fontFamily = FontFamily.Serif,
-                        color = textColor,
-                        lineHeight = 22.sp,
-                        textAlign = TextAlign.Start,
-                        style = TextStyle(hyphens = Hyphens.Auto)
-                    )
+                    scope.launch {
+                        if (!isCorrect) {
+                            shakeOffset.animateTo(15f, tween(50))
+                            shakeOffset.animateTo(-15f, tween(50))
+                            shakeOffset.animateTo(15f, tween(50))
+                            shakeOffset.animateTo(0f, tween(50))
+                        }
+                        delay(800)
+                        onSubmit(isCorrect)
+                    }
                 }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
+                .padding(20.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            // 去掉词性前缀着色：统一显示纯释义文本
+            val displayText = option.trim()
             Text(
-                text = "I forget",
+                text = displayText,
                 fontSize = 15.sp,
                 fontFamily = FontFamily.Serif,
-                color = DeepText.copy(alpha = 0.4f),
-                modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable(enabled = selectedOption == null) {
-                        selectedOption = "forget"
-                        scope.launch {
-                            delay(500)
-                            onSubmit(false)
-                        }
-                    }
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            )
-
-        } else {
-            val isSpelling = uiState.questionType == QuestionType.SPELLING
-            val parsedSentence = word.sentence.split("|||").firstOrNull()?.trim() ?: ""
-
-            val actualType = if (!isSpelling && parsedSentence.contains(word.word, ignoreCase = true)) {
-                QuestionType.FILL_BLANK
-            } else {
-                QuestionType.SPELLING
-            }
-
-            var inputText by remember(word.id) { mutableStateOf("") }
-            var evaluatedCorrect by remember(word.id) { mutableStateOf<Boolean?>(null) }
-
-            val title = if (actualType == QuestionType.SPELLING) "Spell the word" else "Fill in the blank"
-
-            Text(
-                text = title,
-                fontSize = 14.sp,
-                color = DeepText.copy(alpha = 0.5f),
-                fontFamily = FontFamily.Serif,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp
-            )
-            Spacer(modifier = Modifier.height(32.dp))
-
-            if (actualType == QuestionType.FILL_BLANK) {
-                val maskedSentence = parsedSentence.replace("(?i)${Regex.escape(word.word)}".toRegex(), "_________")
-                Text(
-                    text = maskedSentence,
-                    fontSize = 18.sp,
-                    fontFamily = FontFamily.Serif,
-                    color = DeepText,
-                    lineHeight = 28.sp,
-                    textAlign = TextAlign.Center,
-                    style = TextStyle(hyphens = Hyphens.Auto)
-                )
-            } else {
-                val hint = remember(word.id) {
-                    word.englishMeaning.split("\n").filter { it.isNotBlank() }.randomOrNull()?.trim() ?: word.chineseMeaning
-                }
-
-                val annotatedHint = buildAnnotatedString {
-                    val regex = Regex("^\\([a-zA-Z]+\\)")
-                    val match = regex.find(hint)
-                    if (match != null) {
-                        withStyle(style = SpanStyle(color = WarmOrange, fontWeight = FontWeight.Bold)) {
-                            append(match.value)
-                        }
-                        append(" ")
-                        append(hint.substring(match.range.last + 1).trim())
-                    } else {
-                        append(hint)
-                    }
-                }
-
-                Text(
-                    text = annotatedHint,
-                    fontSize = 18.sp,
-                    fontFamily = FontFamily.Serif,
-                    color = DeepText,
-                    lineHeight = 28.sp,
-                    textAlign = TextAlign.Center,
-                    style = TextStyle(hyphens = Hyphens.Auto)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(48.dp))
-
-            val bgColor = when (evaluatedCorrect) {
-                true -> CorrectGreen.copy(alpha = 0.15f)
-                false -> WrongRed.copy(alpha = 0.15f)
-                null -> Color.White
-            }
-
-            val textColor = when (evaluatedCorrect) {
-                true -> CorrectGreen
-                false -> WrongRed
-                null -> DeepText
-            }
-
-            val modifierOffset = if (evaluatedCorrect == false) shakeOffset.value else 0f
-
-            BasicTextField(
-                value = inputText,
-                onValueChange = { if (evaluatedCorrect == null) inputText = it },
-                textStyle = TextStyle(
-                    fontSize = 24.sp,
-                    fontFamily = FontFamily.Serif,
-                    color = textColor,
-                    textAlign = TextAlign.Center,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 2.sp
-                ),
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .offset(x = modifierOffset.dp)
-                    .background(bgColor, RoundedCornerShape(16.dp))
-                    .border(
-                        width = 1.dp,
-                        color = if (bgColor != Color.White) textColor.copy(alpha = 0.5f) else DeepText.copy(alpha = 0.15f),
-                        shape = RoundedCornerShape(16.dp)
-                    )
-                    .padding(20.dp),
-                decorationBox = { innerTextField ->
-                    Box(contentAlignment = Alignment.Center) {
-                        if (inputText.isEmpty()) {
-                            Text(
-                                text = "Type your answer",
-                                color = DeepText.copy(alpha = 0.3f),
-                                fontSize = 16.sp,
-                                fontFamily = FontFamily.Serif
-                            )
-                        }
-                        innerTextField()
-                    }
-                }
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(if (inputText.isNotBlank() && evaluatedCorrect == null) DeepText else DeepText.copy(alpha = 0.1f))
-                    .clickable(enabled = inputText.isNotBlank() && evaluatedCorrect == null) {
-                        val isCorrect = inputText.trim().equals(word.word, ignoreCase = true)
-                        evaluatedCorrect = isCorrect
-
-                        // 填空/拼写模式：答对才发声
-                        if (isCorrect) playAudio()
-
-                        scope.launch {
-                            if (!isCorrect) {
-                                shakeOffset.animateTo(15f, tween(50))
-                                shakeOffset.animateTo(-15f, tween(50))
-                                shakeOffset.animateTo(15f, tween(50))
-                                shakeOffset.animateTo(0f, tween(50))
-                            }
-                            delay(800)
-                            onSubmit(isCorrect)
-                        }
-                    }
-                    .padding(18.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "Submit",
-                    color = if (inputText.isNotBlank() && evaluatedCorrect == null) Color.White else DeepText.copy(alpha = 0.3f),
-                    fontSize = 16.sp,
-                    fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = "I forget",
-                fontSize = 15.sp,
-                fontFamily = FontFamily.Serif,
-                color = DeepText.copy(alpha = 0.4f),
-                modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable(enabled = evaluatedCorrect == null) {
-                        evaluatedCorrect = false
-                        inputText = word.word
-
-                        scope.launch {
-                            delay(800)
-                            onSubmit(false)
-                        }
-                    }
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                color = textColor,
+                lineHeight = 22.sp,
+                textAlign = TextAlign.Start,
+                style = TextStyle(hyphens = Hyphens.Auto)
             )
         }
     }
+
+    Spacer(modifier = Modifier.height(16.dp))
+    Text(
+        text = "I forget",
+        fontSize = 15.sp,
+        fontFamily = FontFamily.Serif,
+        color = DeepText.copy(alpha = 0.4f),
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(enabled = selectedOption == null) {
+                onSelect("forget")
+                scope.launch {
+                    delay(500)
+                    onSubmit(false)
+                }
+            }
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    )
+}
+
+// ==================== T2: Reverse Choice ====================
+
+@Composable
+fun ReverseChoiceContent(
+    word: WordEntity,
+    uiState: ReviewUiState,
+    playAudio: () -> Unit,
+    selectedOption: String?,
+    shakeOffset: Animatable<Float, AnimationVector1D>,
+    scope: CoroutineScope,
+    onSubmit: (Boolean) -> Unit,
+    onSelect: (String?) -> Unit
+) {
+    // 显示定义作为提示（去掉词性前缀）
+    val hintDef = word.englishMeaning.split("\n")
+        .firstOrNull { it.isNotBlank() }?.trim()
+        ?.replace(Regex("^\\([a-zA-Z]+\\)\\s*"), "") ?: word.englishMeaning.trim()
+
+    Text(
+        text = hintDef,
+        fontSize = 18.sp,
+        fontFamily = FontFamily.Serif,
+        color = DeepText,
+        lineHeight = 26.sp,
+        textAlign = TextAlign.Start,
+        style = TextStyle(hyphens = Hyphens.Auto),
+        modifier = Modifier.fillMaxWidth()
+    )
+    Spacer(modifier = Modifier.height(20.dp))
+
+    Text(
+        text = "Select the correct word",
+        fontSize = 16.sp,
+        color = DeepText.copy(alpha = 0.55f),
+        fontFamily = FontFamily.Serif,
+        fontWeight = FontWeight.Normal
+    )
+    Spacer(modifier = Modifier.height(24.dp))
+
+    // 选项：单词（点击可发音）
+    val totalOptions = uiState.choiceOptions.size
+    uiState.choiceOptions.forEach { option ->
+        val isCorrect = option.trim().equals(word.word, ignoreCase = true)
+        val isSelected = option == selectedOption
+
+        val bgColor = when {
+            selectedOption != null && isCorrect -> CorrectGreen.copy(alpha = 0.15f)
+            isSelected && !isCorrect -> WrongRed.copy(alpha = 0.15f)
+            else -> Color.White
+        }
+
+        val textColor = when {
+            selectedOption != null && isCorrect -> CorrectGreen
+            isSelected && !isCorrect -> WrongRed
+            else -> DeepText
+        }
+
+        val modifierOffset = if (isSelected && !isCorrect) shakeOffset.value else 0f
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 12.dp)
+                .offset(x = modifierOffset.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(bgColor)
+                .border(
+                    width = 1.dp,
+                    color = if (bgColor != Color.White) textColor.copy(alpha = 0.5f) else DeepText.copy(alpha = 0.1f),
+                    shape = RoundedCornerShape(16.dp)
+                )
+                .clickable(enabled = selectedOption == null) {
+                    onSelect(option)
+                    if (isCorrect) {
+                        playAudio()
+                    }
+                    scope.launch {
+                        if (!isCorrect) {
+                            shakeOffset.animateTo(15f, tween(50))
+                            shakeOffset.animateTo(-15f, tween(50))
+                            shakeOffset.animateTo(15f, tween(50))
+                            shakeOffset.animateTo(0f, tween(50))
+                        }
+                        delay(800)
+                        onSubmit(isCorrect)
+                    }
+                }
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Text(
+                text = option.trim(),
+                fontSize = if (totalOptions <= 4) 18.sp else 16.sp,
+                fontFamily = FontFamily.Serif,
+                color = textColor,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Start,
+                style = TextStyle(hyphens = Hyphens.Auto)
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(12.dp))
+    Text(
+        text = "I forget",
+        fontSize = 15.sp,
+        fontFamily = FontFamily.Serif,
+        color = DeepText.copy(alpha = 0.4f),
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(enabled = selectedOption == null) {
+                onSelect("forget")
+                scope.launch {
+                    delay(500)
+                    onSubmit(false)
+                }
+            }
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    )
+}
+
+// ==================== T3/T4: Spelling / Fill-in-the-Blank ====================
+
+@Composable
+fun SpellingContent(
+    word: WordEntity,
+    uiState: ReviewUiState,
+    playAudio: () -> Unit,
+    shakeOffset: Animatable<Float, AnimationVector1D>,
+    scope: CoroutineScope,
+    onSubmit: (Boolean) -> Unit,
+    onTypedSubmit: (String) -> Unit,
+    onUndoWrongAnswer: () -> Unit,
+    isFillBlank: Boolean
+) {
+    var inputText by remember(word.id) { mutableStateOf("") }
+    var evaluatedCorrect by remember(word.id) { mutableStateOf<Boolean?>(null) }
+    var showMyAnswerWasCorrect by remember(word.id) { mutableStateOf(false) }
+
+    // 判断实际题型（是否真的有可用例句填空）
+    val parsedSentence = word.sentence.split("|||").firstOrNull()?.trim() ?: ""
+    val actualFillBlank = isFillBlank && parsedSentence.contains(word.word, ignoreCase = true)
+
+    val title = if (actualFillBlank) "Fill in the blank" else "Spell the word"
+    val instruction = if (actualFillBlank) "Type the missing word in the sentence" else "Type the word that matches this definition"
+
+    Text(
+        text = instruction,
+        fontSize = 16.sp,
+        color = DeepText.copy(alpha = 0.55f),
+        fontFamily = FontFamily.Serif,
+        fontWeight = FontWeight.Normal
+    )
+    Spacer(modifier = Modifier.height(24.dp))
+
+    if (actualFillBlank) {
+        // 填空模式：显示带空格的句子
+        val maskedSentence = parsedSentence.replace("(?i)${Regex.escape(word.word)}".toRegex(), "_________")
+        Text(
+            text = maskedSentence,
+            fontSize = 18.sp,
+            fontFamily = FontFamily.Serif,
+            color = DeepText,
+            lineHeight = 28.sp,
+            textAlign = TextAlign.Center,
+            style = TextStyle(hyphens = Hyphens.Auto)
+        )
+    } else {
+        // 拼写模式：显示一个随机释义作为提示（去掉词性前缀）
+        val hint = remember(word.id) {
+            word.englishMeaning.split("\n")
+                .filter { it.isNotBlank() }
+                .randomOrNull()?.trim()
+                ?.replace(Regex("^\\([a-zA-Z]+\\)\\s*"), "") ?: word.chineseMeaning
+        }
+
+        Text(
+            text = hint,
+            fontSize = 18.sp,
+            fontFamily = FontFamily.Serif,
+            color = DeepText,
+            lineHeight = 28.sp,
+            textAlign = TextAlign.Center,
+            style = TextStyle(hyphens = Hyphens.Auto)
+        )
+
+        // 首字母提示（拼写模式）
+        if (!isFillBlank && word.word.length >= 3) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = "First letter: \"${word.word.first().uppercase()}\"",
+                fontSize = 14.sp,
+                fontFamily = FontFamily.Serif,
+                color = WarmOrange.copy(alpha = 0.6f),
+                letterSpacing = 2.sp
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(48.dp))
+
+    val bgColor = when (evaluatedCorrect) {
+        true -> CorrectGreen.copy(alpha = 0.15f)
+        false -> WrongRed.copy(alpha = 0.15f)
+        null -> Color.White
+    }
+
+    val textColor = when (evaluatedCorrect) {
+        true -> CorrectGreen
+        false -> WrongRed
+        null -> DeepText
+    }
+
+    val modifierOffset = if (evaluatedCorrect == false) shakeOffset.value else 0f
+
+    BasicTextField(
+        value = inputText,
+        onValueChange = { if (evaluatedCorrect == null) inputText = it },
+        textStyle = TextStyle(
+            fontSize = 24.sp,
+            fontFamily = FontFamily.Serif,
+            color = textColor,
+            textAlign = TextAlign.Center,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 2.sp
+        ),
+        singleLine = true,
+        modifier = Modifier
+            .fillMaxWidth()
+            .offset(x = modifierOffset.dp)
+            .background(bgColor, RoundedCornerShape(16.dp))
+            .border(
+                width = 1.dp,
+                color = if (bgColor != Color.White) textColor.copy(alpha = 0.5f) else DeepText.copy(alpha = 0.15f),
+                shape = RoundedCornerShape(16.dp)
+            )
+            .padding(20.dp),
+        decorationBox = { innerTextField ->
+            Box(contentAlignment = Alignment.Center) {
+                if (inputText.isEmpty()) {
+                    Text(
+                        text = "Type your answer",
+                        color = DeepText.copy(alpha = 0.3f),
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily.Serif
+                    )
+                }
+                innerTextField()
+            }
+        }
+    )
+
+    Spacer(modifier = Modifier.height(24.dp))
+
+    // Submit 按钮
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (inputText.isNotBlank() && evaluatedCorrect == null) DeepText else DeepText.copy(alpha = 0.1f))
+            .clickable(enabled = inputText.isNotBlank() && evaluatedCorrect == null) {
+                onTypedSubmit(inputText.trim())
+                evaluatedCorrect = true
+                playAudio()
+            }
+            .padding(18.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "Submit",
+            color = if (inputText.isNotBlank() && evaluatedCorrect == null) Color.White else DeepText.copy(alpha = 0.3f),
+            fontSize = 16.sp,
+            fontFamily = FontFamily.Serif,
+            fontWeight = FontWeight.Bold
+        )
+    }
+
+    // 显示 "My answer was correct" 按钮（仅当 typed answer 在 retry 时）
+    if (uiState.showMyAnswerWasCorrect && evaluatedCorrect == null && uiState.isRetry) {
+        Spacer(modifier = Modifier.height(8.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(WarmOrange.copy(alpha = 0.1f))
+                .border(1.dp, WarmOrange.copy(alpha = 0.3f), RoundedCornerShape(16.dp))
+                .clickable {
+                    onUndoWrongAnswer()
+                }
+                .padding(14.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = "My answer was correct",
+                fontSize = 14.sp,
+                fontFamily = FontFamily.Serif,
+                color = WarmOrange,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+
+    Spacer(modifier = Modifier.height(16.dp))
+
+    // 标准 "I forget" 按钮
+    val forgetEnabled = evaluatedCorrect == null
+    Text(
+        text = "I forget",
+        fontSize = 15.sp,
+        fontFamily = FontFamily.Serif,
+        color = DeepText.copy(alpha = if (forgetEnabled) 0.4f else 0.1f),
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(enabled = forgetEnabled) {
+                evaluatedCorrect = false
+                inputText = word.word
+
+                scope.launch {
+                    delay(800)
+                    onSubmit(false)
+                }
+            }
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    )
 }
 
 @Composable

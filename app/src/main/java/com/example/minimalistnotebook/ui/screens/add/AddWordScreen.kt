@@ -218,7 +218,7 @@ fun AddWordScreen(
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 GlassButton(
-                    text = "Import Word Pack",
+                    text = "Import from File",
                     onClick = onLoadWordPack
                 )
             }
@@ -321,9 +321,9 @@ private fun SourceDetailBar(sourceDetails: Map<String, SourceDetail>) {
             sourceDetails.forEach { (_, detail) ->
                 val statusText = when (detail.status) {
                     SourceStatus.SUCCESS -> "✓ ${detail.source}"
-                    SourceStatus.EMPTY -> "${detail.source} (无结果)"
-                    SourceStatus.TIMEOUT -> "${detail.source} (超时)"
-                    SourceStatus.ERROR -> "${detail.source} (错误)"
+                    SourceStatus.EMPTY -> "${detail.source} (empty)"
+                    SourceStatus.TIMEOUT -> "${detail.source} (timeout)"
+                    SourceStatus.ERROR -> "${detail.source} (error)"
                 }
                 val statusColor = when (detail.status) {
                     SourceStatus.SUCCESS -> SuccessGreen
@@ -348,9 +348,9 @@ private fun SourceDetailBar(sourceDetails: Map<String, SourceDetail>) {
             modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("释义: $totalDefs 条", fontSize = 11.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.45f))
-            Text("音标: ${if (hasPhonetic) "✓" else "—"}", fontSize = 11.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.45f))
-            Text("例句: ${if (hasExample) "✓" else "—"}", fontSize = 11.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.45f))
+            Text("Defs: $totalDefs", fontSize = 11.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.45f))
+            Text("Phonetic: ${if (hasPhonetic) "✓" else "—"}", fontSize = 11.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.45f))
+            Text("Example: ${if (hasExample) "✓" else "—"}", fontSize = 11.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.45f))
         }
     }
 }
@@ -360,7 +360,7 @@ private fun SourceDetailBar(sourceDetails: Map<String, SourceDetail>) {
 private fun FallbackHint() {
     Column {
         Text(
-            "💡 手动填写指引",
+            "💡 Tips for manual entry",
             fontSize = 14.sp,
             fontFamily = FontFamily.Serif,
             color = DeepText,
@@ -368,13 +368,13 @@ private fun FallbackHint() {
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            "• 可在下方表单中手动填写单词信息和解释",
+            "• Fill in the fields below to add the word manually",
             fontSize = 12.sp,
             fontFamily = FontFamily.Serif,
             color = DeepText.copy(alpha = 0.55f)
         )
         Text(
-            "• 支持批量录入和拍照 OCR 识别",
+            "• Batch paste and OCR are also available",
             fontSize = 12.sp,
             fontFamily = FontFamily.Serif,
             color = DeepText.copy(alpha = 0.55f)

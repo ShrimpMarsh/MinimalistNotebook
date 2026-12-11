@@ -108,7 +108,7 @@ fun SettingsScreen(
                         out.write(json.toByteArray())
                     }
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "导出成功", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Export completed", Toast.LENGTH_SHORT).show()
                     }
                     if (reminderPrefs != null) {
                         val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
@@ -369,14 +369,14 @@ private fun AboutDialog(onDismiss: () -> Unit) {
 
             // 开发者
             Text(
-                "独立开发者 • ShrimpMarsh",
+                "Independent Developer • ShrimpMarsh",
                 fontSize = 15.sp,
                 fontFamily = FontFamily.Serif,
                 color = DeepText,
                 lineHeight = 22.sp
             )
             Text(
-                "免费开源 • 永不收费",
+                "Free & Open Source",
                 fontSize = 14.sp,
                 fontFamily = FontFamily.Serif,
                 color = DeepBurgundy,
@@ -387,7 +387,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
 
             // 项目地址
             Text(
-                "项目地址",
+                "Repository",
                 fontSize = 13.sp,
                 fontFamily = FontFamily.Serif,
                 color = DeepText.copy(alpha = 0.5f)
@@ -404,9 +404,9 @@ private fun AboutDialog(onDismiss: () -> Unit) {
             HorizontalDivider(color = DeepText.copy(alpha = 0.1f))
             Spacer(modifier = Modifier.height(20.dp))
 
-            // GitHub 点星支持文案
+            // GitHub star support文案
             Text(
-                "⭐ 支持项目",
+                "⭐ Support the Project",
                 fontSize = 18.sp,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Bold,
@@ -414,7 +414,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                "如果这个 app 对你有一点点帮助，\n欢迎去 GitHub 点个 Star 支持持续更新 ❤️",
+                "If this app helps you,\ngive it a star on GitHub ❤️",
                 fontSize = 13.sp,
                 fontFamily = FontFamily.Serif,
                 color = DeepText.copy(alpha = 0.65f),
@@ -435,14 +435,14 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(repoUrl))
                             context.startActivity(intent)
                         }.onFailure {
-                            Toast.makeText(context, "未找到可用的浏览器", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "No browser found", Toast.LENGTH_SHORT).show()
                         }
                     }
                     .padding(vertical = 14.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    "前往 GitHub 点亮 Star ⭐",
+                    "Star on GitHub ⭐",
                     fontSize = 15.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Bold,
@@ -463,7 +463,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    "关闭",
+                    "Close",
                     fontSize = 16.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Bold,

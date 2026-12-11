@@ -5,7 +5,9 @@ import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.minimalistnotebook.data.ExportWord
 import com.example.minimalistnotebook.data.WordExportImport
+import com.example.minimalistnotebook.data.WordPackResult
 import com.example.minimalistnotebook.data.local.WordDao
 import com.example.minimalistnotebook.data.local.WordEntity
 import com.example.minimalistnotebook.data.repository.SourceDetail
@@ -19,6 +21,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.UUID
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.random.Random
 
 sealed class SearchState {
@@ -31,18 +34,17 @@ sealed class SearchState {
         val chineseHint: String,
         val sentence: String,
         val audioUrl: String,
-        /** 双源查询状态详情，用户知道哪个源有数据哪个没有 */
         val sourceDetails: Map<String, SourceDetail> = emptyMap(),
-        /** 是否所有源都查不到有效数据 */
         val isFallbackAllEmpty: Boolean = false
     ) : SearchState()
     data class Error(val message: String) : SearchState()
 }
 
-enum class QuestionType {
-    CHOICE,
-    SPELLING,
-    FILL_BLANK
+enum class QuestionType(val id: String) {
+    CHOICE("T1"),
+    REVERSE_CHOICE("T2"),
+    SPELLING("T3"),
+    FILL_BLANK("T4")
 }
 
 data class ReviewUiState(
@@ -51,14 +53,19 @@ data class ReviewUiState(
     val questionType: QuestionType = QuestionType.CHOICE,
     val choiceOptions: List<String> = emptyList(),
     val isRevealed: Boolean = false,
-    val isShake: Boolean = false
+    val isShake: Boolean = false,
+    val isRetry: Boolean = false,
+    val showMyAnswerWasCorrect: Boolean = false
 )
 
-data class ReviewTask(
+/** 单个复习任务的状态机 */
+private data class ReviewTaskState(
     val word: WordEntity,
     val type: QuestionType,
     val options: List<String>,
-    var isFailed: Boolean = false
+    val retryCount: Int = 0,       // 已重试次数 (0=首次, 1=第一次重试, 2=第二次重试)
+    val failedType: QuestionType? = null,  // 首次答错的题型
+    val isCorrectOnRetry: Boolean? = null  // null=尚未回答; true=最近一次重试答对; false=最近一次重试答错
 )
 
 /** 手动录入表单状态 — 与 SearchState 解耦 */
@@ -70,7 +77,6 @@ data class WordFormState(
     val sentence: String = "",
     val note: String = "",
     val audioUrl: String = "",
-    /** 查词成功后推荐的候选释义列表（用户可选择性勾选） */
     val candidateDefs: List<String> = emptyList()
 ) {
     fun hasContent(): Boolean = word.isNotBlank()
@@ -85,7 +91,7 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
     private val _searchState = MutableStateFlow<SearchState>(SearchState.Idle)
     val searchState: StateFlow<SearchState> = _searchState.asStateFlow()
 
-    // ========== 表单状态（用户编辑区，与搜索解耦） ==========
+    // ========== 表单状态 ==========
     private val _formState = MutableStateFlow(WordFormState())
     val formState: StateFlow<WordFormState> = _formState.asStateFlow()
 
@@ -109,22 +115,24 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
         "(adjective) Expressing or feeling deep sorrow or unhappiness."
     )
 
+    private val fallbackWords = listOf(
+        "furniture", "swimming", "depth", "kitten", "sleeping", "shining", "vehicle", "whisper", "sunlight", "sadness"
+    )
+
     private val _reviewUiState = MutableStateFlow(ReviewUiState())
     val reviewUiState: StateFlow<ReviewUiState> = _reviewUiState.asStateFlow()
 
-    private val reviewQueue = ArrayDeque<ReviewTask>()
+    private val reviewQueue = ArrayDeque<ReviewTaskState>()
     private val historyStack = ArrayDeque<ReviewUiState>()
     private val futureStack = ArrayDeque<ReviewUiState>()
-    private val previousAnswerIndex = mutableMapOf<String, Int>()
+    private val demotedWordsThisSession = mutableSetOf<String>()  // 本轮已降级过的 word id（每个 session 仅降级一次）
 
     // ==================== 表单操作 ====================
 
-    /** 更新表单状态 */
     fun updateForm(form: WordFormState) {
         _formState.value = form
     }
 
-    /** 清空表单 */
     fun clearForm() {
         _formState.value = WordFormState()
     }
@@ -158,11 +166,9 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
                     isFallbackAllEmpty = isFallback
                 )
                 _searchState.value = success
-                // 候选推荐释义：取前 5 条最常用的
                 val topDefs = data.definitions
                     .filter { it != "(No dictionary definition found)" }
                     .take(5)
-                // 默认选中前 3 条最常用释义（智能推荐预选）
                 val defaultSelected = topDefs.take(3)
                 val newForm = WordFormState(
                     word = data.word,
@@ -182,7 +188,6 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
         }
     }
 
-    /** 从当前表单状态保存词条 */
     fun saveFromForm() {
         val form = _formState.value
         if (!form.isValid()) return
@@ -203,123 +208,352 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
         }
     }
 
-    // ==================== 复习 ====================
+    // ==================== 复习队列初始化 (§8) ====================
 
     fun initReviewQueue(allWords: List<WordEntity>) {
-        val now = System.currentTimeMillis()
-        val dueWords = allWords.filter { it.nextReviewTime <= now }.shuffled()
+        val now = System.currentTimeMillis() - 10_000L  // 给 10 秒缓冲容差
+
+        val defWords = allWords.filter { it.englishMeaning.isNotBlank() }
+
+        // §8: 最逾期优先
+        val overdueWords = defWords.filter { it.nextReviewTime <= now }
+            .sortedBy { it.nextReviewTime }
+
+        // §8: 10 词一组 shuffle
+        val tenBlockShuffle = overdueWords.chunked(10).flatMap { chunk -> chunk.shuffled() }
+
+        // §8: 每天最多 20 个新词 (rep=0)
+        val newWords = mutableListOf<WordEntity>()
+        val reviewWords = mutableListOf<WordEntity>()
+        var newWordCount = 0
+        for (w in tenBlockShuffle) {
+            if (w.repetition == 0 && newWordCount < 20) {
+                newWords.add(w)
+                newWordCount++
+            } else if (w.repetition == 0) {
+                // 超过 20 个新词，移到最后一天 → 仍然显示但延迟到队列末尾
+                reviewWords.add(w)
+            } else {
+                reviewWords.add(w)
+            }
+        }
 
         reviewQueue.clear()
         historyStack.clear()
         futureStack.clear()
-        previousAnswerIndex.clear()
+        demotedWordsThisSession.clear()
 
-        val tasks = dueWords.map { word ->
-            val type = determineQuestionType(word.level)
-            val options = if (type == QuestionType.CHOICE) generateOptions(word, allWords) else emptyList()
-            ReviewTask(word, type, options)
+        val ordered = newWords + reviewWords
+        val defWordCount = allWords.count { it.englishMeaning.isNotBlank() }
+        val tasks = ordered.map { word ->
+            val type = determineReviewQuestionType(word, word.lapsedType, defWordCount)
+            val options = generateReviewOptions(type, word, allWords)
+            ReviewTaskState(word = word, type = type, options = options)
         }
         reviewQueue.addAll(tasks)
 
         nextQuestion()
     }
 
-    private fun generateOptions(word: WordEntity, allWordsList: List<WordEntity>): List<String> {
-        val correctSlice = word.englishMeaning.split("\n").filter { it.isNotBlank() }.randomOrNull()?.trim() ?: word.englishMeaning.trim()
+    // ==================== 题型分配 (§3) ====================
 
-        var distractors = allWordsList
-            .filter { it.word != word.word && it.englishMeaning.isNotBlank() }
-            .shuffled()
-            .take(3)
-            .map { w -> w.englishMeaning.split("\n").filter { it.isNotBlank() }.randomOrNull()?.trim() ?: w.englishMeaning.trim() }
-
-        if (distractors.size < 3) {
-            val needed = 3 - distractors.size
-            val extraDistractors = fallbackDistractors
-                .filter { it != correctSlice && !distractors.contains(it) }
-                .shuffled()
-                .take(needed)
-            distractors = distractors + extraDistractors
-        }
-        return (distractors + correctSlice).shuffled()
-    }
-
-    private fun determineQuestionType(level: Int): QuestionType {
-        return when {
-            level <= 2 -> QuestionType.CHOICE
-            level <= 4 -> QuestionType.SPELLING
-            level in 5..8 -> {
-                if (Random.nextInt(100) < 70) QuestionType.FILL_BLANK else QuestionType.SPELLING
-            }
-            else -> QuestionType.CHOICE
-        }
-    }
-
-    // ==================== SM-2 算法 ====================
-
-    /** SM-2 增强版：fuzz 抖动 + 答错部分保留 */
-    private fun sm2Update(word: WordEntity, isCorrect: Boolean): WordEntity {
-        val ef = word.easinessFactor
-        val rep = word.repetition
-
-        if (!isCorrect) {
-            // 答错
-            val newEf = max(1.3, ef - 0.2)
-
-            // 🌟 答错部分保留：如果之前连续答对 ≥3 次，间隔不完全归零
-            val nextTime = if (rep >= 3) {
-                // 保留一些记忆：取 1~3 天的随机间隔
-                val partialDays = 1 + (kotlin.random.Random.nextFloat() * 2.0) // 1~3 天
-                System.currentTimeMillis() + (partialDays * 24 * 60 * 60 * 1000).toLong()
-            } else {
-                System.currentTimeMillis() + (1L * 24 * 60 * 60 * 1000) // 1天后
-            }
-
-            return word.copy(
-                easinessFactor = newEf,
-                repetition = 0,
-                level = 0,
-                nextReviewTime = nextTime
-            )
+    /** 从单词的当前 rep 和 lapsedType 决定题型 */
+    private fun determineReviewQuestionType(word: WordEntity, lapsedType: String? = null, defWordCount: Int = 0): QuestionType {
+        // §7: 笔记本少于 2 个有定义的词时跳 T1/T2（无法生成有效干扰项）
+        if (defWordCount < 2) {
+            val types = questionTypesForLevel(word.repetition)
+            // 只保留 T3/T4
+            val eligible = types.filter { it == QuestionType.SPELLING || it == QuestionType.FILL_BLANK }
+            if (eligible.isNotEmpty()) return eligible.random()
+            // 如果 table 里只有 T1/T2（例如 level 0-2）,用 T3 代替
+            return QuestionType.SPELLING
         }
 
-        // 答对
-        val newRep = rep + 1
-        val intervalDays = when (newRep) {
-            1 -> 1.0       // 第一次正确 → 1天
-            2 -> 6.0       // 第二次正确 → 6天
-            else -> {
-                // 第三次起：前间隔 * EF
-                val prevInterval = when (newRep - 1) {
-                    1 -> 1.0
-                    2 -> 6.0
-                    else -> {
-                        val prevPrevInterval = when (newRep - 2) {
-                            1 -> 1.0; 2 -> 6.0
-                            else -> 6.0 * ef
-                        }
-                        prevPrevInterval * ef
-                    }
+        // 如果有 lapsedType，且该题型不要求大于当前题型的难度
+        if (lapsedType != null) {
+            val lapsedQ = stringToQuestionType(lapsedType)
+            if (lapsedQ != null) {
+                val tableTypes = questionTypesForLevel(word.repetition)
+                // 从中选出不更难的类型：所有 <= 失败题型 的类型
+                val eligible = tableTypes.filter { it.ordinal <= lapsedQ.ordinal }
+                // 同样处理少词情况
+                val finalEligible = if (defWordCount < 2) eligible.filter { it == QuestionType.SPELLING || it == QuestionType.FILL_BLANK } else eligible
+                if (finalEligible.isNotEmpty()) return finalEligible.random()
+                // 如果 table 里没有合适的，就用失败题型（但要检查是否可用）
+                if (defWordCount < 2 && (lapsedQ == QuestionType.CHOICE || lapsedQ == QuestionType.REVERSE_CHOICE)) {
+                    return QuestionType.SPELLING
                 }
-                prevInterval * ef
+                return lapsedQ
             }
         }
 
-        // 🌟 Fuzz 抖动：±15% 随机扰动，防止同级词扎堆到期
-        val fuzzFactor = 0.85 + kotlin.random.Random.nextFloat() * 0.40 // 0.85 ~ 1.25
-        val fuzzedInterval = intervalDays * fuzzFactor
+        val types = questionTypesForLevel(word.repetition)
+        // 少词时过滤掉选择题
+        val finalTypes = if (defWordCount < 2) types.filter { it == QuestionType.SPELLING || it == QuestionType.FILL_BLANK } else types
+        if (finalTypes.isNotEmpty()) return finalTypes.random()
+        return QuestionType.SPELLING
+    }
 
-        val newEf = max(1.3, ef + 0.1)
-        val nextTime = System.currentTimeMillis() + (fuzzedInterval * 24 * 60 * 60 * 1000).toLong()
-        val newLevel = minOf(newRep, 9)
+    /** 题型难度顺序（ordinal 越大越难） */
+    private val questionTypeOrder = listOf(
+        QuestionType.CHOICE,        // T1 最简
+        QuestionType.REVERSE_CHOICE, // T2
+        QuestionType.SPELLING,      // T3 拼写
+        QuestionType.FILL_BLANK     // T4 最难
+    )
+
+    /** 把 QuestionType 转成 id 字符串 */
+    private fun questionTypeToString(t: QuestionType): String = t.id
+    private fun stringToQuestionType(s: String): QuestionType? =
+        QuestionType.entries.firstOrNull { it.id == s }
+
+    /** §3 — 按 level 取题型池 */
+    private fun questionTypesForLevel(rep: Int): List<QuestionType> {
+        // 题型难度保证：从简单到困难使用 ordinal 即可
+        return when (rep) {
+            0, 1 -> listOf(QuestionType.CHOICE)                                     // 全是选择题
+            2 -> listOf(QuestionType.REVERSE_CHOICE, QuestionType.CHOICE)            // 60/40
+            3 -> listOf(QuestionType.REVERSE_CHOICE, QuestionType.SPELLING)           // 40/60
+            4 -> listOf(QuestionType.SPELLING, QuestionType.FILL_BLANK)               // 70/30
+            5 -> listOf(QuestionType.SPELLING, QuestionType.FILL_BLANK)               // 30/70
+            6 -> listOf(QuestionType.FILL_BLANK)                                      // 100%
+            7 -> listOf(QuestionType.FILL_BLANK, QuestionType.REVERSE_CHOICE)          // 60/40
+            8 -> listOf(QuestionType.FILL_BLANK, QuestionType.REVERSE_CHOICE)          // 50/50
+            else -> listOf(QuestionType.REVERSE_CHOICE)                                // T2 6 选项
+        }
+    }
+
+    /** 优先从单词列表中取，如不足就从后备库补充 */
+    private fun getDistractorsForWord(
+        correctSlice: String,
+        word: WordEntity,
+        allWordsList: List<WordEntity>,
+        correctWordText: String = "",
+        count: Int = 3,
+        preferSamePrefix: Boolean = false
+    ): List<String> {
+        if (count <= 0) return emptyList()
+        val defDistractors = mutableListOf<String>()
+        val wordDistractors = mutableListOf<String>()
+
+        if (preferSamePrefix && correctWordText.isNotEmpty()) {
+            val prefix = correctWordText.take(2)
+            val samePrefix = allWordsList
+                .filter { it.word != correctWordText && it.word.startsWith(prefix) && it.englishMeaning.isNotBlank() }
+                .shuffled()
+            val rest = allWordsList
+                .filter { it.word != correctWordText && !it.word.startsWith(prefix) && it.englishMeaning.isNotBlank() }
+                .shuffled()
+            // 首选 samePrefix，然后补充 rest
+            val candidates = (samePrefix + rest).take(count)
+            wordDistractors.addAll(candidates.map { it.word })
+            if (wordDistractors.size < count) {
+                val fallbackWordNeed = count - wordDistractors.size
+                wordDistractors.addAll(fallbackWords.filter { it != correctWordText && it !in wordDistractors }.take(fallbackWordNeed))
+            }
+            return wordDistractors.take(count)
+        }
+
+        // T1 distractor — 从其他词的定义中选
+        var otherDefs = allWordsList
+            .filter { it.word != word.word && it.englishMeaning.isNotBlank() }
+            .flatMap { w ->
+                w.englishMeaning.split("\n").filter { l -> l.isNotBlank() && !l.contains(word.word, ignoreCase = true) }
+            }
+            .shuffled()
+
+        // 优先选择长度接近的（使选项长度均衡）
+        val correctLen = correctSlice.length
+        val similarLengths = otherDefs.filter { kotlin.math.abs(it.length - correctLen) <= 10 }
+        defDistractors.addAll(similarLengths.take(count))
+        if (defDistractors.size < count) {
+            val extra = otherDefs.filter { it !in defDistractors }.take(count - defDistractors.size)
+            defDistractors.addAll(extra)
+        }
+        // 后备
+        if (defDistractors.size < count) {
+            val need = count - defDistractors.size
+            defDistractors.addAll(fallbackDistractors.filter { it != correctSlice && it !in defDistractors }.take(need))
+        }
+        return defDistractors.take(count)
+    }
+
+    /** 为当前题型生成选择题选项 */
+    private fun generateReviewOptions(type: QuestionType, word: WordEntity, allWordsList: List<WordEntity>, isRetryOptions: Boolean = false): List<String> {
+        return when (type) {
+            QuestionType.CHOICE -> {
+                val correctSlice = word.englishMeaning.split("\n").filter { it.isNotBlank() }.randomOrNull()?.trim() ?: word.englishMeaning.trim()
+                if (correctSlice.isBlank()) return emptyList()
+                val distractors = getDistractorsForWord(correctSlice, word, allWordsList)
+                (distractors + correctSlice).shuffled()
+            }
+            QuestionType.REVERSE_CHOICE -> {
+                val rep = word.repetition
+                val totalOptions = if (rep >= 7) 6 else 4
+                val correctWord = word.word
+                val distractors = getDistractorsForWord(
+                    correctSlice = correctWord, word = word,
+                    allWordsList = allWordsList, correctWordText = correctWord,
+                    count = totalOptions - 1, preferSamePrefix = true
+                )
+                (distractors + correctWord).shuffled()
+            }
+            QuestionType.SPELLING, QuestionType.FILL_BLANK -> emptyList()
+        }
+    }
+
+    /** 检查单词是否有可用的例句用于填空 */
+    private fun wordHasUsableSentence(word: WordEntity, sentence: String): Boolean {
+        if (sentence.isBlank()) return false
+        // 要求例句包含单词的全词匹配（允许派生形式）
+        val wordPattern = word.word.lowercase()
+        val sentenceLower = sentence.lowercase()
+        // 查找单词（作为完整单词，允许后接 -ed/-ing/-s/-es）
+        val regex = Regex("""\b${Regex.escape(wordPattern)}(?:ed|ing|s|es|d|n|t)?\b""")
+        val matches = regex.findAll(sentenceLower).toList()
+        // 要求出现且只出现一次
+        return matches.size == 1
+    }
+
+    /** 获取填空用的 maSK 句（下单划线，保留变形尾部和去掉word本身的一个实例） */
+    private fun maskSentenceForFillBlank(word: WordEntity, sentence: String): String? {
+        val lowerWord = word.word.lowercase()
+        val wordPattern = Regex("""\b${Regex.escape(lowerWord)}((?:ed|ing|s|es|d|n|t)?)\b""", RegexOption.IGNORE_CASE)
+        val match = wordPattern.find(sentence)
+        if (match == null) return null
+        val suffix = match.groupValues[1]  // e.g. "ed", "ing"
+        val blankText = "_________$suffix"
+        return sentence.replaceFirst(wordPattern, blankText)
+    }
+
+    // ==================== SM-2 算法 (§4, §5) ====================
+
+    companion object {
+        private const val MAX_EF = 3.0
+        private const val MIN_EF = 1.3
+    }
+
+    /** §4 — 基础间隔表 */
+    private fun baseIntervalFor(rep: Int): Double {
+        return when (rep) {
+            1 -> 1.0
+            2 -> 3.0
+            3 -> 7.0
+            4 -> 14.0
+            5 -> 30.0
+            6 -> 60.0
+            7 -> 90.0
+            8 -> 120.0
+            9 -> 180.0
+            10 -> 270.0
+            else -> 365.0 // 最大
+        }
+    }
+
+    /** §4 — 应用 EF 缩放 */
+    private fun scaledInterval(baseDays: Double, rep: Int, ef: Double): Double {
+        val scaled = if (rep >= 3) baseDays * ef / 2.5 else baseDays
+        return min(scaled, 365.0)
+    }
+
+    /** §4 — 抖动 */
+    private fun applyFuzz(days: Double): Double {
+        return if (days <= 7.0) {
+            // 短间隔只向下抖动
+            days * (0.85 + Random.nextFloat() * 0.15) // 0.85~1.0
+        } else {
+            days * (0.85 + Random.nextFloat() * 0.30) // 0.85~1.15
+        }
+    }
+
+    /** §4 — 答对时 SM-2 更新（首次回答，不是 retry） */
+    private fun sm2UpdateCorrect(firstAttempt: Boolean, word: WordEntity): WordEntity {
+        if (!firstAttempt) return word  // retry 永不改变 rep/EF
+
+        val newRep = word.repetition + 1
+        val baseDays = baseIntervalFor(newRep)
+        val ef = min(MAX_EF, word.easinessFactor + 0.1)
+        val intervalDays = applyFuzz(scaledInterval(baseDays, newRep, ef))
+        val now = System.currentTimeMillis()
 
         return word.copy(
-            easinessFactor = newEf,
             repetition = newRep,
-            level = newLevel,
-            nextReviewTime = nextTime
+            level = min(newRep, 9),
+            easinessFactor = ef,
+            nextReviewTime = now + (intervalDays * 24 * 60 * 60 * 1000).toLong(),
+            lapsedType = null,         // 清除降级标记
+            lastReviewTime = now
         )
     }
+
+    /** §5 — 分档降级（首次答错） */
+    private fun sm2UpdateWrong(word: WordEntity, failedType: QuestionType): WordEntity {
+        val rep = word.repetition
+        val newRep = when {
+            rep <= 1 -> 0
+            rep in 2..3 -> max(0, rep - 1)
+            else -> max(1, rep - 2)
+        }
+        val ef = max(MIN_EF, word.easinessFactor - 0.2)
+        val now = System.currentTimeMillis()
+
+        return word.copy(
+            repetition = newRep,
+            level = min(newRep, 9),
+            easinessFactor = ef,
+            nextReviewTime = now + 24L * 60 * 60 * 1000,  // 明天
+            lapsedType = failedType.id,
+            lastReviewTime = now
+        )
+    }
+
+    /** T3/T4 答案判分 (§6) */
+    private fun isTypedAnswerCorrect(input: String, word: WordEntity, allWordsList: List<WordEntity>): Boolean {
+        val normalized = input.trim().lowercase()
+        val target = word.word.lowercase()
+
+        // 1. 精确匹配
+        if (normalized == target) return true
+
+        // 2. 填空的变形形式（句子里用的-ed/-ing/-s/-es）
+        val sentence = word.sentence.split("|||").firstOrNull()?.trim() ?: ""
+        if (sentence.isNotBlank()) {
+            // 尝试在句子中找到原始的变形形式
+            val wordPattern = Regex("""\b${Regex.escape(target)}((?:ed|ing|s|es|d|n|t)?)\b""", RegexOption.IGNORE_CASE)
+            val match = wordPattern.find(sentence)
+            if (match != null) {
+                val inflected = target + match.groupValues[1]
+                if (normalized == inflected) return true
+            }
+        }
+
+        // 3. 近 miss（编辑距离 1 且不是另一个词库里的词）
+        if (normalized.length >= 5) {
+            val otherWords = allWordsList.map { it.word.lowercase() }.toSet() - target
+            if (normalized !in otherWords) {
+                if (levenshteinDistance(normalized, target) <= 1) return true
+            }
+        }
+
+        return false
+    }
+
+    private fun levenshteinDistance(a: String, b: String): Int {
+        val m = a.length
+        val n = b.length
+        val dp = Array(m + 1) { IntArray(n + 1) }
+        for (i in 0..m) dp[i][0] = i
+        for (j in 0..n) dp[0][j] = j
+        for (i in 1..m) {
+            for (j in 1..n) {
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                dp[i][j] = minOf(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost)
+            }
+        }
+        return dp[m][n]
+    }
+
+    // ==================== 复习出题 ====================
 
     private fun nextQuestion() {
         if (futureStack.isNotEmpty()) {
@@ -333,19 +567,16 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
         }
 
         val currentTask = reviewQueue.first()
-        val displayOptions = if (currentTask.type == QuestionType.CHOICE && currentTask.isFailed) {
-            currentTask.options.shuffled()
-        } else {
-            currentTask.options
-        }
 
         _reviewUiState.value = ReviewUiState(
             isFinished = false,
             currentWord = currentTask.word,
             questionType = currentTask.type,
-            choiceOptions = displayOptions,
+            choiceOptions = currentTask.options,
             isRevealed = false,
-            isShake = false
+            isShake = false,
+            isRetry = currentTask.retryCount > 0,
+            showMyAnswerWasCorrect = (currentTask.type == QuestionType.SPELLING || currentTask.type == QuestionType.FILL_BLANK)
         )
     }
 
@@ -356,20 +587,94 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
 
         viewModelScope.launch {
             if (isCorrect) {
-                val updatedWord = sm2Update(currentTask.word, true)
-                wordDao.insertWord(updatedWord)
-                reviewQueue.removeFirst()
-                _reviewUiState.value = currentState.copy(isRevealed = true, currentWord = updatedWord)
+                if (currentTask.retryCount == 0) {
+                    // 首次答对 → SM-2 升级
+                    val updatedWord = sm2UpdateCorrect(firstAttempt = true, currentTask.word)
+                    wordDao.insertWord(updatedWord)
+                    reviewQueue.removeFirst()
+                    _reviewUiState.value = currentState.copy(isRevealed = true, currentWord = updatedWord)
+                } else {
+                    // retry 答对 → 不改变 rep/EF/level，移出队列
+                    reviewQueue.removeFirst()
+                    _reviewUiState.value = currentState.copy(isRevealed = true)
+                }
             } else {
-                // 答错：强制1天后再复习，应用 SM-2 重置
-                val updatedWord = sm2Update(currentTask.word, false)
-                wordDao.insertWord(updatedWord)
-                currentTask.isFailed = true
-                // 更新 task 中的 word 引用
-                reviewQueue.removeFirst()
-                reviewQueue.addLast(currentTask)
-                _reviewUiState.value = currentState.copy(isRevealed = true, isShake = true)
+                // 答错
+                if (currentTask.retryCount == 0) {
+                    // 首次答错 → 降级 + 入队尾重试
+                    if (currentTask.word.id !in demotedWordsThisSession) {
+                        val failedType = currentTask.type
+                        val updatedWord = sm2UpdateWrong(currentTask.word, failedType)
+                        wordDao.insertWord(updatedWord)
+                        demotedWordsThisSession.add(currentTask.word.id)
+
+                        // 构造重试任务
+                        val retryType = failedType
+                        val retryOptions = generateReviewOptions(retryType, updatedWord, emptyList())
+                        val retryTask = ReviewTaskState(
+                            word = updatedWord,
+                            type = retryType,
+                            options = retryOptions,
+                            retryCount = 1,
+                            failedType = failedType
+                        )
+                        reviewQueue.removeFirst()
+                        reviewQueue.addLast(retryTask)
+                        _reviewUiState.value = currentState.copy(isRevealed = true, isShake = true, currentWord = updatedWord)
+                    } else {
+                        // 已经在本 session 被降级过（不可能，因为首次答错才会标记）
+                        reviewQueue.removeFirst()
+                        _reviewUiState.value = currentState.copy(isRevealed = true, isShake = true)
+                    }
+                } else if (currentTask.retryCount == 1) {
+                    // 第一次重试也答错 → 用 T1（最简单的）再试一次
+                    val t1Options = generateReviewOptions(QuestionType.CHOICE, currentTask.word, allWords.value)
+                    val retryAgain = currentTask.copy(
+                        retryCount = 2,
+                        type = QuestionType.CHOICE,
+                        options = t1Options
+                    )
+                    reviewQueue.removeFirst()
+                    reviewQueue.addLast(retryAgain)
+                    _reviewUiState.value = currentState.copy(isRevealed = true, isShake = true)
+                } else {
+                    // 第二次重试答错 → 移出队列，下次复习 1 天
+                    val updatedWord = currentTask.word.copy(
+                        nextReviewTime = System.currentTimeMillis() + 24L * 60 * 60 * 1000
+                    )
+                    wordDao.insertWord(updatedWord)
+                    reviewQueue.removeFirst()
+                    _reviewUiState.value = currentState.copy(isRevealed = true, isShake = true, currentWord = updatedWord)
+                }
             }
+        }
+    }
+
+    fun submitTypedAnswer(input: String) {
+        val currentState = _reviewUiState.value
+        if (reviewQueue.isEmpty()) return
+        val currentTask = reviewQueue.first()
+
+        val isCorrect = isTypedAnswerCorrect(input, currentTask.word, allWords.value)
+
+        // 仍通过 submitAnswer 走标准流程
+        submitAnswer(isCorrect)
+    }
+
+    /** "My answer was correct" — 撤销刚发生的答错判定 */
+    fun undoWrongAnswer() {
+        val currentState = _reviewUiState.value
+        if (reviewQueue.isEmpty()) return
+        val currentTask = reviewQueue.first()
+
+        // 只对 retry 错误有意义；反之需要恢复
+        // 简单方法：将当前 task 标记为正确并移除
+        if (currentTask.retryCount > 0) {
+            // 这个 task 是从队尾回来的 retry；把它当作正确
+            val updatedWord = currentTask.word
+            // 已经降级过了，不需要额外操作，只移出队列
+            reviewQueue.removeFirst()
+            _reviewUiState.value = currentState.copy(isRevealed = true)
         }
     }
 
@@ -413,34 +718,6 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
         }
     }
 
-    /** 导入 Starter Pack 完整词条 */
-    fun importStarterPack(jsonText: String) {
-        viewModelScope.launch {
-            try {
-                val arr = org.json.JSONArray(jsonText)
-                for (i in 0 until arr.length()) {
-                    val obj = arr.getJSONObject(i)
-                    val wordText = obj.optString("word", "").trim()
-                    if (wordText.isBlank()) continue
-                    val newWord = WordEntity(
-                        id = UUID.randomUUID().toString(),
-                        word = wordText,
-                        englishMeaning = obj.optString("englishMeaning", ""),
-                        chineseMeaning = obj.optString("chineseMeaning", ""),
-                        sentence = obj.optString("sentence", ""),
-                        note = "",
-                        audioUrl = "",
-                        level = 0,
-                        nextReviewTime = 0L
-                    )
-                    wordDao.insertWord(newWord)
-                }
-            } catch (e: Exception) {
-                Log.e("WordVM", "importStarterPack failed", e)
-            }
-        }
-    }
-
     fun resetSearch() {
         _searchState.value = SearchState.Idle
     }
@@ -472,6 +749,26 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
             }
             var count = 0
             result.toInsert.forEach { ew ->
+                wordDao.insertWord(WordExportImport.toEntity(ew))
+                count++
+            }
+            onResult(count)
+        }
+    }
+
+    // ==================== 词库包导入（预览→确认） ====================
+
+    fun previewWordPack(jsonText: String, existingWords: Set<String>, callback: (WordPackResult?) -> Unit) {
+        viewModelScope.launch {
+            val result = WordExportImport.parseWordPackJson(jsonText, existingWords)
+            callback(result)
+        }
+    }
+
+    fun confirmImportWordPack(words: List<ExportWord>, onResult: (Int) -> Unit) {
+        viewModelScope.launch {
+            var count = 0
+            words.forEach { ew ->
                 wordDao.insertWord(WordExportImport.toEntity(ew))
                 count++
             }

@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 4,
-    "identityHash": "a9ca7c986c91e1f09b309829a5f79dcd",
+    "identityHash": "6511ea3570ef12e7e8249b6f7c4d84ba",
     "entities": [
       {
         "tableName": "words",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `word` TEXT NOT NULL, `englishMeaning` TEXT NOT NULL, `chineseMeaning` TEXT NOT NULL, `sentence` TEXT NOT NULL, `note` TEXT NOT NULL, `audioUrl` TEXT NOT NULL, `level` INTEGER NOT NULL, `nextReviewTime` INTEGER NOT NULL, `easinessFactor` REAL NOT NULL, `repetition` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `word` TEXT NOT NULL, `englishMeaning` TEXT NOT NULL, `chineseMeaning` TEXT NOT NULL, `sentence` TEXT NOT NULL, `note` TEXT NOT NULL, `audioUrl` TEXT NOT NULL, `level` INTEGER NOT NULL, `nextReviewTime` INTEGER NOT NULL, `easinessFactor` REAL NOT NULL, `repetition` INTEGER NOT NULL, `lapsedType` TEXT, `lastReviewTime` INTEGER, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -73,6 +73,16 @@
             "columnName": "repetition",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "lapsedType",
+            "columnName": "lapsedType",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "lastReviewTime",
+            "columnName": "lastReviewTime",
+            "affinity": "INTEGER"
           }
         ],
         "primaryKey": {
@@ -85,7 +95,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a9ca7c986c91e1f09b309829a5f79dcd')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6511ea3570ef12e7e8249b6f7c4d84ba')"
     ]
   }
 }

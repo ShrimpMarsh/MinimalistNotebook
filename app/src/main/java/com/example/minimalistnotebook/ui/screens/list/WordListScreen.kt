@@ -432,27 +432,19 @@ fun FlashcardItem(
                             fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Serif,
                             color = DeepText,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onPlayAudio(word.word) }
                         )
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (word.note.isNotBlank()) {
-                                Text(
-                                    text = word.note,
-                                    fontSize = 18.sp,
-                                    fontFamily = FontFamily.Serif,
-                                    color = DeepText.copy(alpha = 0.6f)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Box(
-                                modifier = Modifier
-                                    .clickable { onPlayAudio(word.word) }
-                                    .background(accentColor.copy(alpha = 0.1f), CircleShape)
-                                    .padding(6.dp),
-                                contentAlignment = Alignment.Center
-                            ) { Text("🔊", fontSize = 14.sp) }
+                        if (word.note.isNotBlank()) {
+                            Text(
+                                text = word.note,
+                                fontSize = 18.sp,
+                                fontFamily = FontFamily.Serif,
+                                color = DeepText.copy(alpha = 0.6f)
+                            )
                         }
                     }
                 } else {
@@ -640,7 +632,10 @@ fun WordCard(
                         fontFamily = FontFamily.Serif,
                         color = DeepText,
                         textAlign = TextAlign.Start,
-                        modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp)
+                            .clickable { onPlayAudio(word.word) }
                     )
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -674,14 +669,6 @@ fun WordCard(
                             color = DeepText.copy(alpha = 0.6f)
                         )
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Box(
-                        modifier = Modifier
-                            .clickable { onPlayAudio(word.word) }
-                            .background(accentColor.copy(alpha = 0.1f), CircleShape)
-                            .padding(4.dp),
-                        contentAlignment = Alignment.Center
-                    ) { Text("🔊", fontSize = 12.sp) }
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
