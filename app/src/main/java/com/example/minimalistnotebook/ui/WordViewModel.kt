@@ -55,7 +55,8 @@ data class ReviewUiState(
     val isRevealed: Boolean = false,
     val isShake: Boolean = false,
     val isRetry: Boolean = false,
-    val showMyAnswerWasCorrect: Boolean = false
+    val showMyAnswerWasCorrect: Boolean = false,
+    val newWordWarning: Boolean = false
 )
 
 /** 单个复习任务的状态机 */
@@ -222,21 +223,9 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
         // §8: 10 词一组 shuffle
         val tenBlockShuffle = overdueWords.chunked(10).flatMap { chunk -> chunk.shuffled() }
 
-        // §8: 每天最多 20 个新词 (rep=0)
-        val newWords = mutableListOf<WordEntity>()
-        val reviewWords = mutableListOf<WordEntity>()
-        var newWordCount = 0
-        for (w in tenBlockShuffle) {
-            if (w.repetition == 0 && newWordCount < 20) {
-                newWords.add(w)
-                newWordCount++
-            } else if (w.repetition == 0) {
-                // 超过 20 个新词，移到最后一天 → 仍然显示但延迟到队列末尾
-                reviewWords.add(w)
-            } else {
-                reviewWords.add(w)
-            }
-        }
+        // 不限制新词数量，仅统计数量用于提醒
+        val newWords = tenBlockShuffle.filter { it.repetition == 0 }
+        val reviewWords = tenBlockShuffle.filter { it.repetition > 0 }
 
         reviewQueue.clear()
         historyStack.clear()
@@ -251,6 +240,10 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
             ReviewTaskState(word = word, type = type, options = options)
         }
         reviewQueue.addAll(tasks)
+
+        // 新词超过 20 个时设置提醒
+        val warning = newWords.size > 20
+        _reviewUiState.value = _reviewUiState.value.copy(newWordWarning = warning)
 
         nextQuestion()
     }
@@ -601,20 +594,17 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
             } else {
                 // 答错
                 if (currentTask.retryCount == 0) {
-                    // 首次答错 → 降级 + 入队尾重试
+                    // 首次答错 → 降级（仅一次）+ 入队尾重试
                     if (currentTask.word.id !in demotedWordsThisSession) {
                         val failedType = currentTask.type
                         val updatedWord = sm2UpdateWrong(currentTask.word, failedType)
                         wordDao.insertWord(updatedWord)
                         demotedWordsThisSession.add(currentTask.word.id)
 
-                        // 构造重试任务
-                        val retryType = failedType
-                        val retryOptions = generateReviewOptions(retryType, updatedWord, emptyList())
                         val retryTask = ReviewTaskState(
                             word = updatedWord,
-                            type = retryType,
-                            options = retryOptions,
+                            type = failedType,
+                            options = generateReviewOptions(failedType, updatedWord, emptyList()),
                             retryCount = 1,
                             failedType = failedType
                         )
@@ -622,29 +612,16 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
                         reviewQueue.addLast(retryTask)
                         _reviewUiState.value = currentState.copy(isRevealed = true, isShake = true, currentWord = updatedWord)
                     } else {
-                        // 已经在本 session 被降级过（不可能，因为首次答错才会标记）
+                        // 已经降级过，直接移出（理论上不会走到这里）
                         reviewQueue.removeFirst()
                         _reviewUiState.value = currentState.copy(isRevealed = true, isShake = true)
                     }
-                } else if (currentTask.retryCount == 1) {
-                    // 第一次重试也答错 → 用 T1（最简单的）再试一次
-                    val t1Options = generateReviewOptions(QuestionType.CHOICE, currentTask.word, allWords.value)
-                    val retryAgain = currentTask.copy(
-                        retryCount = 2,
-                        type = QuestionType.CHOICE,
-                        options = t1Options
-                    )
+                } else {
+                    // 重试答错 → 回到队列尾继续重试，不降级、不改题型
+                    val retryAgain = currentTask.copy(retryCount = currentTask.retryCount + 1)
                     reviewQueue.removeFirst()
                     reviewQueue.addLast(retryAgain)
                     _reviewUiState.value = currentState.copy(isRevealed = true, isShake = true)
-                } else {
-                    // 第二次重试答错 → 移出队列，下次复习 1 天
-                    val updatedWord = currentTask.word.copy(
-                        nextReviewTime = System.currentTimeMillis() + 24L * 60 * 60 * 1000
-                    )
-                    wordDao.insertWord(updatedWord)
-                    reviewQueue.removeFirst()
-                    _reviewUiState.value = currentState.copy(isRevealed = true, isShake = true, currentWord = updatedWord)
                 }
             }
         }
