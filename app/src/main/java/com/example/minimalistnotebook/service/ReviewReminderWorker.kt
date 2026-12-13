@@ -69,9 +69,9 @@ class ReviewReminderWorker(
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
-                channelId, "复习提醒", NotificationManager.IMPORTANCE_HIGH
+                channelId, "Review Reminder", NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "每日固定时间提醒复习到期词汇"
+                description = "Daily fixed-time reminder for due review words"
                 setShowBadge(true)
             }
             notificationManager.createNotificationChannel(channel)
@@ -87,8 +87,8 @@ class ReviewReminderWorker(
         )
 
         val notification = NotificationCompat.Builder(applicationContext, channelId)
-            .setContentTitle("今日复习")
-            .setContentText("今天有 $count 个单词等待复习")
+            .setContentTitle("Today's Review")
+            .setContentText("$count word(s) waiting for review today")
             .setSmallIcon(R.drawable.ic_capsule_busy)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)

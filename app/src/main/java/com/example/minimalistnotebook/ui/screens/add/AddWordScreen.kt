@@ -11,8 +11,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -37,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.minimalistnotebook.data.repository.SourceDetail
 import com.example.minimalistnotebook.data.repository.SourceStatus
+import com.example.minimalistnotebook.ui.GroupedDef
 import com.example.minimalistnotebook.ui.SearchState
 import com.example.minimalistnotebook.ui.WordFormState
 import com.example.minimalistnotebook.ui.components.BatchTextSheet
@@ -74,6 +75,7 @@ fun AddWordScreen(
     onSave: () -> Unit,
     onBatchSave: (List<String>) -> Unit,
     onLoadWordPack: () -> Unit,
+    onImportTxt: () -> Unit = {},
     onBack: () -> Unit
 ) {
     var inputText by remember { mutableStateOf("") }
@@ -87,32 +89,34 @@ fun AddWordScreen(
     // 是否有搜索结果（用于控制导入按钮的显示/隐藏）
     val hasResults = searchState is SearchState.Success || searchState is SearchState.Error
 
-    // 查词结果填充表单（候选 + 默认选中前3条）
+    // 搜索成功后填充表单，搜索失败时保留输入词
     LaunchedEffect(searchState) {
-        if (searchState is SearchState.Success) {
-            Log.d("AddWordScreen", "LaunchedEffect: Success - word='${searchState.word}', filling form")
-            lastSearchText = searchState.word
-            val topDefs = searchState.definitions
-                .filter { it != "(No dictionary definition found)" }
-                .take(5)
-            val defaultSelected = topDefs.take(3)
-            onUpdateForm(WordFormState(
-                word = searchState.word,
-                phonetic = searchState.phonetic,
-                englishMeaning = defaultSelected.joinToString("\n"),
-                chineseHint = searchState.chineseHint,
-                sentence = searchState.sentence,
-                audioUrl = searchState.audioUrl,
-                candidateDefs = topDefs
-            ))
-        }
-    }
-
-    // 搜索失败/兜底时保留用户输入的词到表单
-    LaunchedEffect(searchState) {
-        if (searchState is SearchState.Error && formState.word.isBlank()) {
-            Log.d("AddWordScreen", "LaunchedEffect: Error - filling form with inputText='$inputText'")
-            onUpdateForm(WordFormState(word = inputText))
+        when (searchState) {
+            is SearchState.Success -> {
+                Log.d("AddWordScreen", "LaunchedEffect: Success - word='${searchState.word}', filling form")
+                lastSearchText = searchState.word
+                val topDefs = searchState.groupedDefs
+                    .filter { it.rawText != "(No dictionary definition found)" }
+                    .take(8)
+                val defaultSelected = topDefs.take(3).map { it.rawText }
+                onUpdateForm(WordFormState(
+                    word = searchState.word,
+                    phonetic = searchState.phonetic,
+                    englishMeaning = defaultSelected.joinToString("\n"),
+                    chineseHint = searchState.chineseHint,
+                    sentence = searchState.sentence,
+                    audioUrl = searchState.audioUrl,
+                    candidateDefs = topDefs.map { it.rawText },
+                    candidateGroupedDefs = topDefs
+                ))
+            }
+            is SearchState.Error -> {
+                if (formState.word.isBlank()) {
+                    Log.d("AddWordScreen", "LaunchedEffect: Error - filling form with inputText='$inputText'")
+                    onUpdateForm(WordFormState(word = inputText))
+                }
+            }
+            else -> {}
         }
     }
 
@@ -202,25 +206,19 @@ fun AddWordScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // ========== 导入工具区（有搜索结果时隐藏，给查词信息让位） ==========
+            // ========== 次级工具区（有搜索结果时隐藏） ==========
             if (!hasResults) {
-                GlassButton(
-                    text = "📷 Scan from Camera",
-                    onClick = { showOcrMenu = true }
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-                GlassButton(
-                    text = "📋 Batch Paste Text",
-                    onClick = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    GlassPillButton(text = "Batch Paste", onClick = {
                         batchInitialText = ""
                         showBatchSheet = true
-                    }
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-                GlassButton(
-                    text = "Import from File",
-                    onClick = onLoadWordPack
-                )
+                    })
+                    GlassPillButton(text = "Scan Text", onClick = { showOcrMenu = true })
+                    GlassPillButton(text = "Import Word Pack", onClick = onLoadWordPack)
+                }
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -243,7 +241,7 @@ fun AddWordScreen(
                     is SearchState.Success -> {
                         if (searchState.isFallbackAllEmpty) {
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text("⚠️ Word not found", color = WarningOrange, fontFamily = FontFamily.Serif, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text("Word not found", color = WarningOrange, fontFamily = FontFamily.Serif, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             Spacer(modifier = Modifier.height(2.dp))
                             Text("Check spelling or fill in manually below", color = DeepText.copy(alpha = 0.5f), fontFamily = FontFamily.Serif, fontSize = 12.sp)
                             Spacer(modifier = Modifier.height(8.dp))
@@ -279,7 +277,7 @@ fun AddWordScreen(
                             onSave()
                             onUpdateForm(WordFormState())
                             inputText = ""
-                            Toast.makeText(context, "『${formState.word}』已加入单词本", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "\"${formState.word}\" saved to notebook", Toast.LENGTH_SHORT).show()
                         }
                     )
                 }
@@ -360,7 +358,7 @@ private fun SourceDetailBar(sourceDetails: Map<String, SourceDetail>) {
 private fun FallbackHint() {
     Column {
         Text(
-            "💡 Tips for manual entry",
+            "Tips for manual entry",
             fontSize = 14.sp,
             fontFamily = FontFamily.Serif,
             color = DeepText,
@@ -374,7 +372,7 @@ private fun FallbackHint() {
             color = DeepText.copy(alpha = 0.55f)
         )
         Text(
-            "• Batch paste and OCR are also available",
+            "• Batch paste, scan, and import file tools available below",
             fontSize = 12.sp,
             fontFamily = FontFamily.Serif,
             color = DeepText.copy(alpha = 0.55f)
@@ -416,140 +414,190 @@ private fun extractTapWords(text: String): List<String> {
 
 @Composable
 private fun MeaningChipSection(formState: WordFormState, onUpdateForm: (WordFormState) -> Unit, onWordTap: (String) -> Unit = {}) {
-    // 用 remember 维护选中集，只在 candidateDefs 变化时重建
-    val selectedSet = remember(formState.candidateDefs) {
+    val candidateGrouped = formState.candidateGroupedDefs
+    val selectedRawSet = remember(candidateGrouped) {
         formState.englishMeaning.split("\n").filter { it.isNotBlank() }.toMutableSet()
     }
-    val candidateDefs = formState.candidateDefs // 保持稳定引用
+    val candidateDefs = formState.candidateDefs
 
-    if (candidateDefs.isEmpty() && selectedSet.isEmpty()) {
+    if (candidateGrouped.isEmpty() && selectedRawSet.isEmpty()) {
         // 没有任何数据和候选时显示可编辑文本框
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(CardBg, RoundedCornerShape(12.dp))
-                .border(1.dp, DeepText.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
-                .padding(14.dp)
-        ) {
-            BasicTextField(
-                value = formState.englishMeaning,
-                onValueChange = { onUpdateForm(formState.copy(englishMeaning = it)) },
-                minLines = 2,
-                textStyle = TextStyle(fontSize = 15.sp, fontFamily = FontFamily.Serif, color = DeepText, lineHeight = 22.sp),
-                modifier = Modifier.fillMaxWidth(),
-                decorationBox = { inner ->
-                    if (formState.englishMeaning.isEmpty()) {
-                        Text("Enter English meaning...", color = DeepText.copy(alpha = 0.3f), fontSize = 15.sp, fontFamily = FontFamily.Serif)
-                    }
-                    inner()
-                }
-            )
-        }
+        EmptyMeaningField(formState, onUpdateForm)
         return
     }
 
-    // 候选标签，通过颜色区分选中/未选中
-    // 已选的显示为橙色，未选显示为灰色；chip 内单词可点击触发释义跳查
-    @OptIn(ExperimentalLayoutApi::class)
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        candidateDefs.forEach { def ->
-            val isSelected = def in selectedSet
-            val words = extractTapWords(def)
-            val hasClickableWords = words.size in 1..6
-            Box(
-                modifier = Modifier
-                    .background(
-                        if (isSelected) WarmOrange else DeepText.copy(alpha = 0.08f),
-                        RoundedCornerShape(20.dp)
-                    )
-                    .padding(horizontal = 14.dp, vertical = 8.dp)
-            ) {
-                if (hasClickableWords) {
-                    ClickableMeaningChip(
-                        def = def,
-                        words = words,
-                        isSelected = isSelected,
-                        formState = formState,
-                        candidateDefs = candidateDefs,
-                        selectedSet = selectedSet,
-                        onUpdateForm = onUpdateForm,
-                        onWordTap = onWordTap
-                    )
-                } else {
+    // 按词性分组，使用与 VM 一致的排序
+    val groups = candidateGrouped.groupBy { it.pos }
+        .toSortedMap(compareBy { uiPosPriority(it) })
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        groups.forEach { (pos, defs) ->
+            // 词性标题
+            Text(
+                text = pos.replaceFirstChar { it.uppercase() },
+                fontSize = 12.sp,
+                fontFamily = FontFamily.Serif,
+                fontWeight = FontWeight.Bold,
+                color = DeepBurgundy.copy(alpha = 0.7f),
+                modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
+            )
+
+            // 该词性下的释义条目
+            defs.forEach { groupedDef ->
+                val isSelected = groupedDef.rawText in selectedRawSet
+                val isChinese = groupedDef.source == "youdao"
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            if (groupedDef.rawText in selectedRawSet) {
+                                selectedRawSet.remove(groupedDef.rawText)
+                            } else {
+                                selectedRawSet.add(groupedDef.rawText)
+                            }
+                            onUpdateForm(formState.copy(
+                                englishMeaning = candidateGrouped
+                                    .filter { it.rawText in selectedRawSet }
+                                    .sortedBy { it.rankScore }
+                                    .joinToString("\n") { it.rawText }
+                            ))
+                        }
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // 勾选框
                     Box(
                         modifier = Modifier
-                            .clickable {
-                                if (def in selectedSet) selectedSet.remove(def) else selectedSet.add(def)
-                                onUpdateForm(formState.copy(englishMeaning = candidateDefs.filter { it in selectedSet }.joinToString("\n")))
-                            }
+                            .size(20.dp)
+                            .background(
+                                if (isSelected) WarmOrange else Color.Transparent,
+                                RoundedCornerShape(4.dp)
+                            )
+                            .border(
+                                1.5.dp,
+                                if (isSelected) WarmOrange else DeepText.copy(alpha = 0.25f),
+                                RoundedCornerShape(4.dp)
+                            ),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = def,
-                            fontSize = 13.sp,
-                            fontFamily = FontFamily.Serif,
-                            color = if (isSelected) Color.White else DeepText.copy(alpha = 0.7f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        if (isSelected) {
+                            Text("✓", fontSize = 13.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                        }
                     }
+
+                    Spacer(modifier = Modifier.width(10.dp))
+
+                    // 释义文本
+                    val textColor = if (isSelected) DeepBurgundy else DeepText.copy(alpha = 0.7f)
+                    val wordColor = if (isSelected) WarmOrange else Color(0xFF4A90D9)
+
+                    val annotatedStr = remember(groupedDef.rawText, isSelected) {
+                        val words = extractTapWords(groupedDef.englishDef)
+                        buildAnnotatedString {
+                            withStyle(SpanStyle(fontSize = 14.sp, fontFamily = FontFamily.Serif, color = textColor)) {
+                                var remaining = if (isChinese) groupedDef.rawText else groupedDef.englishDef
+                                for (w in words) {
+                                    val idx = remaining.indexOf(w)
+                                    if (idx < 0) continue
+                                    if (idx > 0) { append(remaining.substring(0, idx)) }
+                                    pushStringAnnotation("jump_word", w)
+                                    withStyle(SpanStyle(
+                                        textDecoration = TextDecoration.Underline,
+                                        color = wordColor
+                                    )) { append(w) }
+                                    pop()
+                                    remaining = remaining.substring(idx + w.length)
+                                }
+                                if (remaining.isNotBlank()) { append(remaining) }
+                            }
+                            if (!isChinese) {
+                                // 追加来源标签
+                                append("  ")
+                                withStyle(SpanStyle(
+                                    fontSize = 11.sp,
+                                    fontFamily = FontFamily.Serif,
+                                    color = DeepText.copy(alpha = 0.35f)
+                                )) {
+                                    append("(en)")
+                                }
+                            } else {
+                                append("  ")
+                                withStyle(SpanStyle(
+                                    fontSize = 11.sp,
+                                    fontFamily = FontFamily.Serif,
+                                    color = DeepText.copy(alpha = 0.35f)
+                                )) {
+                                    append("(zh)")
+                                }
+                            }
+                        }
+                    }
+
+                    ClickableText(
+                        text = annotatedStr,
+                        onClick = { offset ->
+                            val annotation = annotatedStr.getStringAnnotations("jump_word", offset, offset).firstOrNull()
+                            if (annotation != null) {
+                                onWordTap(annotation.item)
+                            } else {
+                                // toggle selection
+                                if (groupedDef.rawText in selectedRawSet) {
+                                    selectedRawSet.remove(groupedDef.rawText)
+                                } else {
+                                    selectedRawSet.add(groupedDef.rawText)
+                                }
+                                onUpdateForm(formState.copy(
+                                    englishMeaning = candidateGrouped
+                                        .filter { it.rawText in selectedRawSet }
+                                        .sortedBy { it.rankScore }
+                                        .joinToString("\n") { it.rawText }
+                                ))
+                            }
+                        }
+                    )
                 }
             }
         }
     }
 }
 
+/** 词性排序辅助（UI 本地版本，与 VM 中的 posPriority 保持一致） */
+private fun uiPosPriority(pos: String): Int = when {
+    pos.startsWith("noun") || pos.startsWith("n") -> 0
+    pos.startsWith("verb") || pos.startsWith("v") -> 1
+    pos.startsWith("adj") -> 2
+    pos.startsWith("adv") -> 3
+    pos.startsWith("prep") -> 4
+    pos.startsWith("pron") -> 5
+    pos.startsWith("conj") -> 6
+    pos.startsWith("interj") || pos.startsWith("int") -> 7
+    pos.startsWith("det") -> 8
+    else -> 9
+}
+
 @Composable
-private fun ClickableMeaningChip(
-    def: String,
-    words: List<String>,
-    isSelected: Boolean,
-    formState: WordFormState,
-    candidateDefs: List<String>,
-    selectedSet: MutableSet<String>,
-    onUpdateForm: (WordFormState) -> Unit,
-    onWordTap: (String) -> Unit
-) {
-    val annotatedStr = remember(def, isSelected, candidateDefs) {
-        buildAnnotatedString {
-            withStyle(SpanStyle(
-                fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
-                color = if (isSelected) Color.White else DeepText.copy(alpha = 0.7f),
-            )) {
-                var remaining = def
-                for (word in words) {
-                    val idx = remaining.indexOf(word)
-                    if (idx < 0) continue
-                    if (idx > 0) { append(remaining.substring(0, idx)) }
-                    pushStringAnnotation("jump_word", word)
-                    withStyle(SpanStyle(
-                        textDecoration = TextDecoration.Underline,
-                        color = if (isSelected) Color.White.copy(alpha = 0.85f) else Color(0xFF4A90D9)
-                    )) { append(word) }
-                    pop()
-                    remaining = remaining.substring(idx + word.length)
+private fun EmptyMeaningField(formState: WordFormState, onUpdateForm: (WordFormState) -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(CardBg, RoundedCornerShape(12.dp))
+            .border(1.dp, DeepText.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
+            .padding(14.dp)
+    ) {
+        BasicTextField(
+            value = formState.englishMeaning,
+            onValueChange = { onUpdateForm(formState.copy(englishMeaning = it)) },
+            minLines = 2,
+            textStyle = TextStyle(fontSize = 15.sp, fontFamily = FontFamily.Serif, color = DeepText, lineHeight = 22.sp),
+            modifier = Modifier.fillMaxWidth(),
+            decorationBox = { inner ->
+                if (formState.englishMeaning.isEmpty()) {
+                    Text("Enter English meaning...", color = DeepText.copy(alpha = 0.3f), fontSize = 15.sp, fontFamily = FontFamily.Serif)
                 }
-                if (remaining.isNotBlank()) { append(remaining) }
+                inner()
             }
-        }
+        )
     }
-    ClickableText(
-        text = annotatedStr,
-        onClick = { offset ->
-            val annotation = annotatedStr.getStringAnnotations("jump_word", offset, offset).firstOrNull()
-            if (annotation != null) {
-                onWordTap(annotation.item)
-            } else {
-                // toggle this def's selection
-                if (def in selectedSet) selectedSet.remove(def) else selectedSet.add(def)
-                onUpdateForm(formState.copy(englishMeaning = candidateDefs.filter { it in selectedSet }.joinToString("\n")))
-            }
-        }
-    )
 }
 
 @Composable
@@ -792,9 +840,9 @@ private fun OcrMenuSheet(onDismiss: () -> Unit, onTakePhoto: () -> Unit, onChoos
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp).padding(bottom = 32.dp)) {
             Text("Select Image Source", fontSize = 20.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = DeepText)
             Spacer(modifier = Modifier.height(20.dp))
-            GlassPillButton(text = "📷 Take Photo", onClick = { onTakePhoto(); onDismiss() })
+            GlassPillButton(text = "Take Photo", onClick = { onTakePhoto(); onDismiss() })
             Spacer(modifier = Modifier.height(12.dp))
-            GlassPillButton(text = "🖼️ Choose from Gallery", onClick = { onChooseGallery(); onDismiss() })
+            GlassPillButton(text = "Choose from Gallery", onClick = { onChooseGallery(); onDismiss() })
         }
     }
 }

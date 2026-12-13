@@ -125,30 +125,103 @@ fun ReviewScreen(
                 )
             }
     ) {
-        Box(
+        // 顶部：后退 + 进度条 & 统计
+        Row(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(top = 48.dp, start = 24.dp)
-                .size(44.dp)
-                .background(Color.White.copy(alpha = 0.6f), CircleShape)
-                .border(1.dp, DeepText.copy(alpha = 0.05f), CircleShape)
-                .clickable { onExit() }
+                .fillMaxWidth()
+                .padding(top = 48.dp, start = 24.dp, end = 24.dp)
                 .zIndex(10f),
-            contentAlignment = Alignment.Center
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                contentDescription = "Back",
-                tint = DeepText,
-                modifier = Modifier.size(28.dp)
-            )
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .background(Color.White.copy(alpha = 0.6f), CircleShape)
+                    .border(1.dp, DeepText.copy(alpha = 0.05f), CircleShape)
+                    .clickable { onExit() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    contentDescription = "Back",
+                    tint = DeepText,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+
+            if (!uiState.isFinished && uiState.totalWords > 0) {
+                Column(modifier = Modifier.weight(1f)) {
+                    // 进度文字
+                    Text(
+                        text = "${uiState.completedWords} / ${uiState.totalWords}",
+                        fontSize = 12.sp,
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.Bold,
+                        color = DeepText.copy(alpha = 0.5f)
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    // 进度条
+                    val progress = if (uiState.totalWords > 0)
+                        uiState.completedWords.toFloat() / uiState.totalWords.toFloat() else 0f
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(DeepText.copy(alpha = 0.1f))
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth(fraction = progress)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(WarmOrange)
+                        )
+                    }
+                }
+            }
         }
 
         if (uiState.isFinished) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 32.dp)) {
                     Text("All Caught Up!", fontSize = 32.sp, fontFamily = FontFamily.Serif, color = DeepText)
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // 小结卡片
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(CardBg)
+                            .border(1.dp, DeepText.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
+                            .padding(24.dp)
+                    ) {
+                        Column(horizontalAlignment = Alignment.Start) {
+                            Text(
+                                "Session Summary",
+                                fontSize = 18.sp,
+                                fontFamily = FontFamily.Serif,
+                                fontWeight = FontWeight.Bold,
+                                color = DeepText
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            val totalAnswered = uiState.correctCount + uiState.wrongCount
+                            val accuracy = if (totalAnswered > 0)
+                                "%.0f".format(uiState.correctCount.toFloat() / totalAnswered * 100)
+                            else "0"
+
+                            SummaryRow("Words Reviewed", "${uiState.totalWords}")
+                            SummaryRow("Correct", "${uiState.correctCount}", valueColor = CorrectGreen)
+                            SummaryRow("Wrong", "${uiState.wrongCount}", valueColor = WrongRed)
+                            SummaryRow("Accuracy", "$accuracy%")
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(24.dp))
@@ -212,11 +285,11 @@ fun ReviewScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             HandDrawnArrow(isLeft = true)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Swipe next", fontSize = 20.sp, fontFamily = FontFamily.Cursive, color = DeepText.copy(alpha = 0.5f))
+                            Text("Swipe next", fontSize = 20.sp, fontFamily = FontFamily.Cursive, color = DeepText.copy(alpha = 0.65f))
                         }
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Swipe back", fontSize = 20.sp, fontFamily = FontFamily.Cursive, color = DeepText.copy(alpha = 0.5f))
+                            Text("Swipe back", fontSize = 20.sp, fontFamily = FontFamily.Cursive, color = DeepText.copy(alpha = 0.65f))
                             Spacer(modifier = Modifier.width(8.dp))
                             HandDrawnArrow(isLeft = false)
                         }
@@ -231,7 +304,7 @@ fun ReviewScreen(
 
 @Composable
 fun HandDrawnArrow(isLeft: Boolean) {
-    val arrowColor = DeepText.copy(alpha = 0.4f)
+    val arrowColor = DeepText.copy(alpha = 0.55f)
     Canvas(modifier = Modifier.size(32.dp, 12.dp)) {
         val path = Path().apply {
             if (isLeft) {
@@ -398,7 +471,7 @@ fun ChoiceQuestionContent(
         text = "I forget",
         fontSize = 15.sp,
         fontFamily = FontFamily.Serif,
-        color = DeepText.copy(alpha = 0.4f),
+        color = DeepText.copy(alpha = 0.7f),
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
             .clickable(enabled = selectedOption == null) {
@@ -519,7 +592,7 @@ fun ReverseChoiceContent(
         text = "I forget",
         fontSize = 15.sp,
         fontFamily = FontFamily.Serif,
-        color = DeepText.copy(alpha = 0.4f),
+        color = DeepText.copy(alpha = 0.7f),
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
             .clickable(enabled = selectedOption == null) {
@@ -532,8 +605,6 @@ fun ReverseChoiceContent(
             .padding(horizontal = 16.dp, vertical = 8.dp)
     )
 }
-
-// ==================== T3/T4: Spelling / Fill-in-the-Blank ====================
 
 @Composable
 fun SpellingContent(
@@ -722,7 +793,7 @@ fun SpellingContent(
         text = "I forget",
         fontSize = 15.sp,
         fontFamily = FontFamily.Serif,
-        color = DeepText.copy(alpha = if (forgetEnabled) 0.4f else 0.1f),
+        color = DeepText.copy(alpha = if (forgetEnabled) 0.7f else 0.2f),
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
             .clickable(enabled = forgetEnabled) {
@@ -780,7 +851,7 @@ fun ReviewBackCard(word: WordEntity, playAudio: () -> Unit) {
         }
 
         if (note != null) {
-            Text("📝 Note: $note", fontSize = 15.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.8f))
+            Text("Note: $note", fontSize = 15.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.8f))
             Spacer(modifier = Modifier.height(24.dp))
         }
 
@@ -793,5 +864,29 @@ fun ReviewBackCard(word: WordEntity, playAudio: () -> Unit) {
                 onHintChange = { }
             )
         }
+    }
+}
+
+/** Phase 3.3: 结束小结的一行数据 */
+@Composable
+private fun SummaryRow(label: String, value: String, valueColor: Color = DeepText) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            fontSize = 15.sp,
+            fontFamily = FontFamily.Serif,
+            color = DeepText.copy(alpha = 0.6f)
+        )
+        Text(
+            text = value,
+            fontSize = 15.sp,
+            fontFamily = FontFamily.Serif,
+            fontWeight = FontWeight.Bold,
+            color = valueColor
+        )
     }
 }

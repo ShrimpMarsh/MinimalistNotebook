@@ -1,5 +1,6 @@
 package com.example.minimalistnotebook.ui
 
+import android.content.Context
 import android.util.Log
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
@@ -24,6 +25,16 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.random.Random
 
+/** 单条分组释义 */
+data class GroupedDef(
+    val pos: String,              // 词性简写: noun, verb, adj, adv, prep, etc.
+    val englishDef: String,       // 英文释义（不含词性前缀）
+    val rawText: String,          // 完整原始文本（含词性前缀，供 UI 展示）
+    val source: String = "freedict", // 来源: freedict / youdao
+    /** 排序分数：越高越常用/优先 */
+    val rankScore: Int = 0
+)
+
 sealed class SearchState {
     object Idle : SearchState()
     object Loading : SearchState()
@@ -31,6 +42,8 @@ sealed class SearchState {
         val word: String,
         val phonetic: String,
         val definitions: List<String>,
+        /** 按词性分组的释义（Phase 1 新增） */
+        val groupedDefs: List<GroupedDef> = emptyList(),
         val chineseHint: String,
         val sentence: String,
         val audioUrl: String,
@@ -56,7 +69,12 @@ data class ReviewUiState(
     val isShake: Boolean = false,
     val isRetry: Boolean = false,
     val showMyAnswerWasCorrect: Boolean = false,
-    val newWordWarning: Boolean = false
+    val newWordWarning: Boolean = false,
+    // Phase 3.3: 进度与统计
+    val totalWords: Int = 0,
+    val completedWords: Int = 0,
+    val correctCount: Int = 0,
+    val wrongCount: Int = 0
 )
 
 /** 单个复习任务的状态机 */
@@ -78,7 +96,9 @@ data class WordFormState(
     val sentence: String = "",
     val note: String = "",
     val audioUrl: String = "",
-    val candidateDefs: List<String> = emptyList()
+    val candidateDefs: List<String> = emptyList(),
+    /** Phase 1: 按词性分组的候选释义 */
+    val candidateGroupedDefs: List<GroupedDef> = emptyList()
 ) {
     fun hasContent(): Boolean = word.isNotBlank()
     fun isValid(): Boolean = word.isNotBlank()
@@ -140,6 +160,76 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
 
     // ==================== 搜索 ====================
 
+    /** 词性排序：越常用数字越小 */
+    private fun posPriority(pos: String): Int = when {
+        pos.startsWith("noun") || pos.startsWith("n.") -> 0
+        pos.startsWith("verb") || pos.startsWith("v.") -> 1
+        pos.startsWith("adj") || pos.startsWith("adj.") -> 2
+        pos.startsWith("adv") || pos.startsWith("adv.") -> 3
+        pos.startsWith("prep") || pos.startsWith("prep.") -> 4
+        pos.startsWith("pron") || pos.startsWith("pron.") -> 5
+        pos.startsWith("conj") || pos.startsWith("conj.") -> 6
+        pos.startsWith("interj") || pos.startsWith("interj.") || pos.startsWith("int.") -> 7
+        pos.startsWith("det") || pos.startsWith("det.") -> 8
+        else -> 9
+    }
+
+    /** 从原始 definitions 构建分组释义列表 — 改进版：释义打分排序 */
+    private fun buildGroupedDefs(definitions: List<String>, chineseHints: List<String>): List<GroupedDef> {
+        val posRegex = Regex("^\\(([a-zA-Z.]+)\\)\\s*")
+        val result = mutableListOf<GroupedDef>()
+
+        // 解析英文释义（FreeDict）— 遍历所有 entries
+        for (def in definitions) {
+            if (def == "(No dictionary definition found)") continue
+            val match = posRegex.find(def)
+            val pos = match?.groupValues?.get(1)?.lowercase() ?: "other"
+            val cleanDef = if (match != null) def.removeRange(match.range).trim() else def
+
+            // 释义打分：基础分来自词性常用度
+            var score = posPriority(pos) * 10
+            // 英文释义有完整句子加分
+            if (cleanDef.length > 40) score -= 3
+            else if (cleanDef.length > 20) score -= 1
+            // 含具体例子加分
+            if (cleanDef.contains("e.g.") || cleanDef.contains("such as") || cleanDef.contains("especially")) score -= 2
+            // 含同义词加分
+            if (cleanDef.contains("synonym") || cleanDef.contains("also called")) score -= 1
+
+            result.add(GroupedDef(
+                pos = pos,
+                englishDef = cleanDef,
+                rawText = def,
+                source = "freedict",
+                rankScore = score
+            ))
+        }
+
+        // Youdao 中文提示：按词性分组
+        val youdaoPosRegex = Regex("^([a-zA-Z]+\\.)\\s*")
+        for (hint in chineseHints) {
+            val match = youdaoPosRegex.find(hint)
+            val pos = match?.groupValues?.get(1)?.removeSuffix(".")?.lowercase() ?: "other"
+            val cleanHint = if (match != null) hint.removeRange(match.range).trim() else hint
+
+            // 中文释义排在英文后面（基础 +30），含完整句子的再降分（优先级提升）
+            var score = posPriority(pos) * 10 + 30
+            if (cleanHint.length > 15) score -= 2
+            if (cleanHint.contains("指") || cleanHint.contains("形容") || cleanHint.contains("比喻")) score -= 1
+
+            result.add(GroupedDef(
+                pos = pos,
+                englishDef = hint,
+                rawText = hint,
+                source = "youdao",
+                rankScore = score
+            ))
+        }
+
+        // 按 rankScore 排序（越小越优先）
+        return result.sortedBy { it.rankScore }
+    }
+
     fun searchWord(word: String) {
         if (word.isBlank()) {
             Log.d("WordVM_SEARCH", "searchWord: word is blank, returning")
@@ -156,10 +246,13 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
                 val hasRealDef = data.definitions.any { it != "(No dictionary definition found)" } || data.chineseHint.isNotBlank()
                 val isFallback = !hasRealDef
 
+                val groupedDefs = buildGroupedDefs(data.definitions, parseChineseHintsToList(data.chineseHint))
+
                 val success = SearchState.Success(
                     word = data.word,
                     phonetic = data.phonetic,
                     definitions = data.definitions,
+                    groupedDefs = groupedDefs,
                     chineseHint = data.chineseHint,
                     sentence = data.exampleSentence,
                     audioUrl = data.audioUrl,
@@ -167,10 +260,13 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
                     isFallbackAllEmpty = isFallback
                 )
                 _searchState.value = success
-                val topDefs = data.definitions
-                    .filter { it != "(No dictionary definition found)" }
-                    .take(5)
-                val defaultSelected = topDefs.take(3)
+
+                // 取前 8 条候选，默认勾选前 3
+                val topDefs = groupedDefs
+                    .filter { it.rawText != "(No dictionary definition found)" }
+                    .take(8)
+                val defaultSelected = topDefs.take(3).map { it.rawText }
+
                 val newForm = WordFormState(
                     word = data.word,
                     phonetic = data.phonetic,
@@ -178,7 +274,8 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
                     chineseHint = data.chineseHint,
                     sentence = data.exampleSentence,
                     audioUrl = data.audioUrl,
-                    candidateDefs = topDefs
+                    candidateDefs = topDefs.map { it.rawText },
+                    candidateGroupedDefs = topDefs
                 )
                 Log.d("WordVM_SEARCH", "searchWord: setting formState word='${newForm.word}'")
                 _formState.value = newForm
@@ -186,6 +283,16 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
                 Log.d("WordVM_SEARCH", "searchWord: FAILURE - message='${error.message}'")
                 _searchState.value = SearchState.Error(error.message ?: "Unknown Error")
             }
+        }
+    }
+
+    /** 将 chineseHint 格式 "1. ...\n2. ..." 拆回 List */
+    private fun parseChineseHintsToList(chineseHint: String): List<String> {
+        if (chineseHint.isBlank()) return emptyList()
+        return chineseHint.split("\n").mapNotNull { line ->
+            val trimmed = line.trim()
+            if (trimmed.isEmpty()) null
+            else trimmed.replace(Regex("^\\d+\\.\\s*"), "")
         }
     }
 
@@ -206,6 +313,38 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
                 nextReviewTime = 0L
             )
             wordDao.insertWord(newWord)
+        }
+    }
+
+    /** 从 assets 加载 Starter-50 词包并入库，每个词独立 schedule dayOffset */
+    fun loadStarterPack(context: Context) {
+        viewModelScope.launch {
+            try {
+                val jsonText = context.assets.open("Starter-50.json").bufferedReader().use { it.readText() }
+                val existingWords = wordDao.getAllWordsSync().map { it.word.lowercase() }.toSet()
+                val result = WordExportImport.parseWordPackJson(jsonText, existingWords) ?: return@launch
+                val newWords = result.words
+                if (newWords.isEmpty()) return@launch
+                val now = System.currentTimeMillis()
+                val dayMs = 24L * 60 * 60 * 1000
+                newWords.forEachIndexed { index, w ->
+                    val dayOffset = index / 20
+                    val word = WordEntity(
+                        id = UUID.randomUUID().toString(),
+                        word = w.word,
+                        englishMeaning = w.englishMeaning,
+                        chineseMeaning = w.chineseMeaning,
+                        sentence = "${w.sentence}|||${w.note}",
+                        note = "",
+                        audioUrl = "",
+                        level = 0,
+                        nextReviewTime = if (dayOffset == 0) 0L else now + dayOffset * dayMs
+                    )
+                    wordDao.insertWord(word)
+                }
+            } catch (e: Exception) {
+                Log.e("WordVM", "Failed to load starter pack", e)
+            }
         }
     }
 
@@ -243,7 +382,13 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
 
         // 新词超过 20 个时设置提醒
         val warning = newWords.size > 20
-        _reviewUiState.value = _reviewUiState.value.copy(newWordWarning = warning)
+        _reviewUiState.value = _reviewUiState.value.copy(
+            newWordWarning = warning,
+            totalWords = tasks.size,
+            completedWords = 0,
+            correctCount = 0,
+            wrongCount = 0
+        )
 
         nextQuestion()
     }
@@ -398,25 +543,60 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
     /** 检查单词是否有可用的例句用于填空 */
     private fun wordHasUsableSentence(word: WordEntity, sentence: String): Boolean {
         if (sentence.isBlank()) return false
-        // 要求例句包含单词的全词匹配（允许派生形式）
-        val wordPattern = word.word.lowercase()
-        val sentenceLower = sentence.lowercase()
-        // 查找单词（作为完整单词，允许后接 -ed/-ing/-s/-es）
-        val regex = Regex("""\b${Regex.escape(wordPattern)}(?:ed|ing|s|es|d|n|t)?\b""")
-        val matches = regex.findAll(sentenceLower).toList()
-        // 要求出现且只出现一次
-        return matches.size == 1
+        return buildFillBlankPattern(word.word)?.let { pattern ->
+            val count = pattern.findAll(sentence.lowercase()).toList().size
+            count == 1
+        } ?: false
     }
 
-    /** 获取填空用的 maSK 句（下单划线，保留变形尾部和去掉word本身的一个实例） */
+    /** 获取填空用的 mask 句（下划线，保留变形尾部，去掉word本身的一个实例） */
     private fun maskSentenceForFillBlank(word: WordEntity, sentence: String): String? {
-        val lowerWord = word.word.lowercase()
-        val wordPattern = Regex("""\b${Regex.escape(lowerWord)}((?:ed|ing|s|es|d|n|t)?)\b""", RegexOption.IGNORE_CASE)
-        val match = wordPattern.find(sentence)
-        if (match == null) return null
-        val suffix = match.groupValues[1]  // e.g. "ed", "ing"
-        val blankText = "_________$suffix"
-        return sentence.replaceFirst(wordPattern, blankText)
+        val pattern = buildFillBlankPattern(word.word) ?: return null
+        val match = pattern.find(sentence) ?: return null
+        val raw = word.word.lowercase()
+        val parts = raw.split(" ")
+        if (parts.size == 1) {
+            // 单字词：保持现有的变形后缀逻辑
+            val suffix = match.groupValues[1]
+            val blankText = "_________$suffix"
+            return sentence.replaceFirst(pattern, blankText)
+        } else {
+            // 多词条目（短语动词）
+            val blankText = "_________"
+            val matchedText = match.groupValues[0]
+            return sentence.replaceFirst(pattern, blankText)
+        }
+    }
+
+    /**
+     * 为填空题型构建匹配模式，支持：
+     * - 单字词：匹配原形 + 常见变形（ed/ing/s/es/d/n/t/ies）
+     * - 多词条目（短语动词）：首词变形 + 其余词原样
+     * - 可分离动词：首词变形 + 可选代词 + 其余词
+     * 返回 null 表示无法生成有效模式（不产生坏题）。
+     */
+    private fun buildFillBlankPattern(wordText: String): Regex? {
+        val lower = wordText.lowercase().trim()
+        if (lower.isBlank()) return null
+        val parts = lower.split("\\s+".toRegex())
+
+        return if (parts.size == 1) {
+            // 单字词：原形 + 常见变形（包括 -ies→-y, -es, -ed, -ing, -s, -d, -n, -t）
+            val escaped = Regex.escape(lower)
+            Regex("""\b${escaped}(?:ies|ed|ing|s|es|d|n|t)?\b""", RegexOption.IGNORE_CASE)
+        } else {
+            // 多词条目（如 "break down", "look up"）
+            val first = Regex.escape(parts[0])
+            val rest = parts.drop(1).joinToString(" ") { Regex.escape(it) }
+            // 匹配：首词变形 + (可选空格 + 代词) + 空格 + 其余词
+            // 代词池：it/them/him/her/me/us/this/that/these/those
+            val pronoun = "(?:\\s+(?:it|them|him|her|me|us|this|that|these|those))?"
+            val suffix = "(?:ies|ed|ing|s|es|d|n|t)?"
+            Regex(
+                """\b${first}${suffix}${pronoun}\s+${rest}\b""",
+                RegexOption.IGNORE_CASE
+            )
+        }
     }
 
     // ==================== SM-2 算法 (§4, §5) ====================
@@ -585,11 +765,20 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
                     val updatedWord = sm2UpdateCorrect(firstAttempt = true, currentTask.word)
                     wordDao.insertWord(updatedWord)
                     reviewQueue.removeFirst()
-                    _reviewUiState.value = currentState.copy(isRevealed = true, currentWord = updatedWord)
+                    _reviewUiState.value = currentState.copy(
+                        isRevealed = true,
+                        currentWord = updatedWord,
+                        correctCount = currentState.correctCount + 1,
+                        completedWords = currentState.completedWords + 1
+                    )
                 } else {
                     // retry 答对 → 不改变 rep/EF/level，移出队列
                     reviewQueue.removeFirst()
-                    _reviewUiState.value = currentState.copy(isRevealed = true)
+                    _reviewUiState.value = currentState.copy(
+                        isRevealed = true,
+                        correctCount = currentState.correctCount + 1,
+                        completedWords = currentState.completedWords + 1
+                    )
                 }
             } else {
                 // 答错
@@ -610,18 +799,32 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
                         )
                         reviewQueue.removeFirst()
                         reviewQueue.addLast(retryTask)
-                        _reviewUiState.value = currentState.copy(isRevealed = true, isShake = true, currentWord = updatedWord)
+                        _reviewUiState.value = currentState.copy(
+                            isRevealed = true,
+                            isShake = true,
+                            currentWord = updatedWord,
+                            wrongCount = currentState.wrongCount + 1
+                        )
                     } else {
                         // 已经降级过，直接移出（理论上不会走到这里）
                         reviewQueue.removeFirst()
-                        _reviewUiState.value = currentState.copy(isRevealed = true, isShake = true)
+                        _reviewUiState.value = currentState.copy(
+                            isRevealed = true,
+                            isShake = true,
+                            wrongCount = currentState.wrongCount + 1,
+                            completedWords = currentState.completedWords + 1
+                        )
                     }
                 } else {
                     // 重试答错 → 回到队列尾继续重试，不降级、不改题型
                     val retryAgain = currentTask.copy(retryCount = currentTask.retryCount + 1)
                     reviewQueue.removeFirst()
                     reviewQueue.addLast(retryAgain)
-                    _reviewUiState.value = currentState.copy(isRevealed = true, isShake = true)
+                    _reviewUiState.value = currentState.copy(
+                        isRevealed = true,
+                        isShake = true,
+                        wrongCount = currentState.wrongCount + 1
+                    )
                 }
             }
         }
@@ -676,22 +879,62 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
 
     // ==================== 数据管理 ====================
 
-    fun batchSaveWords(words: List<String>) {
+    fun batchSaveWords(words: List<String>, onResult: ((Int) -> Unit)? = null) {
         viewModelScope.launch {
-            words.forEach { wordText ->
+            val existingWords = wordDao.getAllWordsSync().map { it.word.lowercase() }.toSet()
+            val now = System.currentTimeMillis()
+            val dayMs = 24L * 60 * 60 * 1000
+            var imported = 0
+
+            words.forEachIndexed { index, wordText ->
+                val trimmed = wordText.trim()
+                if (trimmed.isBlank() || trimmed.lowercase() in existingWords) return@forEachIndexed
+
+                var englishMeaning = ""
+                var chineseMeaning = ""
+                var sentence = ""
+                var phonetic = ""
+                var audioUrl = ""
+
+                try {
+                    val result = repository.fetchWordInfo(trimmed)
+                    result.onSuccess { data ->
+                        // 使用分组释义排序取前3条最佳英文释义
+                        val groupedDefs = buildGroupedDefs(data.definitions, parseChineseHintsToList(data.chineseHint))
+                        val topDefs = groupedDefs
+                            .filter { it.source == "freedict" && it.rawText != "(No dictionary definition found)" }
+                            .take(3)
+                        if (topDefs.isNotEmpty()) {
+                            englishMeaning = topDefs.joinToString("\n") { it.rawText }
+                        }
+                        chineseMeaning = data.chineseHint
+                        sentence = data.exampleSentence
+                        phonetic = data.phonetic
+                        audioUrl = data.audioUrl
+                    }
+                } catch (_: Exception) { }
+
+                val dayOffset = index / 20
                 val newWord = WordEntity(
                     id = UUID.randomUUID().toString(),
-                    word = wordText,
-                    englishMeaning = "",
-                    chineseMeaning = "",
-                    sentence = "",
-                    note = "",
-                    audioUrl = "",
+                    word = trimmed,
+                    englishMeaning = englishMeaning,
+                    chineseMeaning = chineseMeaning,
+                    sentence = sentence,
+                    note = phonetic,
+                    audioUrl = audioUrl,
                     level = 0,
-                    nextReviewTime = 0L
+                    nextReviewTime = if (dayOffset == 0) 0L else now + dayOffset * dayMs
                 )
                 wordDao.insertWord(newWord)
+                imported++
+
+                if (index < words.size - 1) {
+                    kotlinx.coroutines.delay(200)
+                }
             }
+
+            onResult?.invoke(imported)
         }
     }
 
@@ -718,6 +961,11 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
         return WordExportImport.exportToJson(words)
     }
 
+    suspend fun exportWordPack(packName: String = "My Word Pack"): String {
+        val words = wordDao.getAllWordsSync()
+        return WordExportImport.exportAsWordPack(words, packName)
+    }
+
     fun importWords(jsonText: String, onResult: (Int) -> Unit) {
         viewModelScope.launch {
             val result = WordExportImport.parseImportJson(jsonText) ?: run {
@@ -742,11 +990,17 @@ class WordViewModel(private val wordDao: WordDao) : ViewModel() {
         }
     }
 
-    fun confirmImportWordPack(words: List<ExportWord>, onResult: (Int) -> Unit) {
+    fun confirmImportWordPack(words: List<ExportWord>, dailyNewWords: Int = 20, onResult: (Int) -> Unit) {
         viewModelScope.launch {
             var count = 0
-            words.forEach { ew ->
-                wordDao.insertWord(WordExportImport.toEntity(ew))
+            val now = System.currentTimeMillis()
+            val dayMs = 24L * 60 * 60 * 1000
+            words.forEachIndexed { index, ew ->
+                // 错峰排期：每 dailyNewWords 个词分到一天
+                val dayOffset = index / dailyNewWords.coerceAtLeast(1)
+                val scheduledTime = if (dayOffset == 0) 0L else now + dayOffset * dayMs
+                val entity = WordExportImport.toEntity(ew).copy(nextReviewTime = scheduledTime)
+                wordDao.insertWord(entity)
                 count++
             }
             onResult(count)

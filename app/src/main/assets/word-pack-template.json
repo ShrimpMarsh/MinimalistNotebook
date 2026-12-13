@@ -1,0 +1,29 @@
+{
+  "packName": "My Word Pack",
+  "packDescription": "A short description of this pack (optional).",
+  "packVersion": 1,
+  "language": "en",
+  "words": [
+    {
+      "word": "example",
+      "englishMeaning": "a thing characteristic of its kind",
+      "chineseMeaning": "例子",
+      "sentence": "This is an example sentence.",
+      "note": ""
+    },
+    {
+      "word": "vocabulary",
+      "englishMeaning": "the body of words used in a particular language",
+      "chineseMeaning": "词汇",
+      "sentence": "Reading helps expand your vocabulary.",
+      "note": ""
+    },
+    {
+      "word": "persistent",
+      "englishMeaning": "continuing firmly despite difficulty",
+      "chineseMeaning": "坚持不懈的",
+      "sentence": "Being persistent is the key to learning.",
+      "note": ""
+    }
+  ]
+}

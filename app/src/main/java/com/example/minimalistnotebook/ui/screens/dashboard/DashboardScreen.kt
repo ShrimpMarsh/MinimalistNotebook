@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
@@ -63,7 +64,8 @@ fun DashboardScreen(
     onNavigateToSettings: () -> Unit = {},
     onExport: suspend () -> String = { "" },
     onImport: (String) -> Unit = {},
-    reminderPrefs: ReminderPreferences? = null
+    reminderPrefs: ReminderPreferences? = null,
+    onLoadStarter: () -> Unit = {}
 ) {
     var currentRealTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
@@ -79,6 +81,7 @@ fun DashboardScreen(
     // 提醒设置状态
     val reminderSettings by (reminderPrefs?.settings?.collectAsState(initial = ReminderPreferences.ReminderSettings()) ?: remember { mutableStateOf(ReminderPreferences.ReminderSettings()) })
     var showReminderDialog by remember { mutableStateOf(false) }
+    var showStarterDialog by remember { mutableStateOf(false) }
 
     // 导入/导出对话框状态（在 launcher 前声明）
     var showImportDialog by remember { mutableStateOf(false) }
@@ -110,7 +113,7 @@ fun DashboardScreen(
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "导出失败: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, "Export failed: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
                     }
                 }
             }
@@ -131,7 +134,7 @@ fun DashboardScreen(
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "读取文件失败: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, "Read file failed: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
                     }
                 }
             }
@@ -320,9 +323,15 @@ fun DashboardScreen(
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Box(modifier = Modifier.weight(1f)) {
                         DashboardGlassButton(
-                            text = "Start Review",
-                            onClick = { if (toReviewCount > 0) onNavigateToReview() },
-                            enabled = toReviewCount > 0
+                            text = if (totalWords == 0) "Add Your First Word" else "Start Review",
+                            onClick = {
+                                if (toReviewCount > 0) {
+                                    onNavigateToReview()
+                                } else if (totalWords == 0) {
+                                    showStarterDialog = true
+                                }
+                            },
+                            enabled = true
                         )
                     }
                     Spacer(modifier = Modifier.width(16.dp))
@@ -374,6 +383,9 @@ fun DashboardScreen(
                         Text("+", color = Color.White, fontSize = 32.sp, fontFamily = FontFamily.Serif, modifier = Modifier.offset(y = (-2).dp))
                     }
                 }
+
+                // 空状态引导：文字和按钮全部移除，干净 UI
+
                 Spacer(modifier = Modifier.height(36.dp))
             }
         }
@@ -520,6 +532,43 @@ fun DashboardScreen(
             }
         }
 
+        // ============ Starter 引导对话框 ============
+        if (showStarterDialog) {
+            AlertDialog(
+                onDismissRequest = { showStarterDialog = false },
+                title = {
+                    Text("Start Learning?", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = DeepText)
+                },
+                text = {
+                    Text(
+                        "You haven't added any words yet. Start with 50 common English words?",
+                        fontFamily = FontFamily.Serif, color = DeepText, fontSize = 14.sp
+                    )
+                },
+                confirmButton = {
+                    Text(
+                        "Yes, Load Starter Pack",
+                        modifier = Modifier.clickable {
+                            showStarterDialog = false
+                            onLoadStarter()
+                        }.padding(12.dp),
+                        fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = WarmOrange
+                    )
+                },
+                dismissButton = {
+                    Text(
+                        "No, I'll add my own",
+                        modifier = Modifier.clickable {
+                            showStarterDialog = false
+                            onNavigateToAdd()
+                        }.padding(12.dp),
+                        fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.6f)
+                    )
+                },
+                containerColor = PremiumBg
+            )
+        }
+
         // ============ 导入确认对话框 ============
         if (showImportDialog && importPreview != null) {
             AlertDialog(
@@ -589,7 +638,7 @@ fun DashboardScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
-                        Text("⚠️ ", fontSize = 14.sp)
+                        Text("", fontSize = 14.sp)
                         Text(
                             text = if (backupSnackbarDays < 0) "No backup found — tap to export"
                                    else "$backupSnackbarDays days since last backup — tap to export",
@@ -607,15 +656,15 @@ fun DashboardScreen(
         if (showReminderDialog && reminderPrefs != null) {
             AlertDialog(
                 onDismissRequest = { showReminderDialog = false },
-                title = { Text("每日复习提醒", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = DeepText) },
+                title = { Text("Daily Review Reminder", fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = DeepText) },
                 text = {
                     Column {
-                        Text("设置每日固定时间提醒复习", fontSize = 14.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.7f))
+                        Text("Set a fixed daily time for review reminders", fontSize = 14.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.7f))
                         Spacer(modifier = Modifier.height(16.dp))
 
                         // 开关
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("开启提醒", fontSize = 16.sp, fontFamily = FontFamily.Serif, color = DeepText)
+                            Text("Enable Reminder", fontSize = 16.sp, fontFamily = FontFamily.Serif, color = DeepText)
                             Spacer(modifier = Modifier.weight(1f))
                             Box(
                                 modifier = Modifier
@@ -648,7 +697,7 @@ fun DashboardScreen(
 
                         if (reminderSettings.enabled) {
                             Spacer(modifier = Modifier.height(20.dp))
-                            Text("时间", fontSize = 14.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.6f))
+                            Text("Time", fontSize = 14.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.6f))
                             Spacer(modifier = Modifier.height(4.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 // 小时选择 — Text + 点击递增
@@ -674,13 +723,13 @@ fun DashboardScreen(
                                     }.padding(8.dp)
                                 )
                             }
-                            Text("点击数字调整", fontSize = 11.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.3f))
+                            Text("Tap to adjust", fontSize = 11.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.3f))
                         }
                     }
                 },
                 confirmButton = {
                     Text(
-                        "保存",
+                        "Save",
                         modifier = Modifier.clickable {
                             coroutineScope.launch {
                                 if (reminderSettings.enabled) {
@@ -695,7 +744,7 @@ fun DashboardScreen(
                 },
                 dismissButton = {
                     Text(
-                        "关闭",
+                        "Close",
                         modifier = Modifier.clickable { showReminderDialog = false }.padding(12.dp),
                         fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.6f)
                     )

@@ -97,7 +97,7 @@
   > ]
   > ```
   >
-  > 欢迎社区贡献词库包！你可以在项目 [Releases](link-to-releases) 下找到精选词包，也可以自己制作 `.json` 文件分享给其他学习者。打包时只需确保 JSON 合法、`word` 字段非空即可。
+  > 欢迎社区贡献词库包！你可以在项目 [Releases](https://github.com/ShrimpMarsh/MinimalistNotebook/releases) 下找到精选词包，也可以自己制作 `.json` 文件分享给其他学习者。打包时只需确保 JSON 合法、`word` 字段非空即可。
 
 ### 2. 管理与记忆单词（My Word List）
 
@@ -159,8 +159,10 @@
 
 * **后台定时**：AlarmManager + BroadcastReceiver（纯本地实现，无需依赖 Google Play 服务）
 
-* **开源协议**：免费开源，永久无广告。
+* **开源协议**：[MIT License](LICENSE) — 免费开源，永久无广告。
 
-## ⭐ 支持项目
+## ⭐ 支持项目 & 反馈
 
 这是一个由独立开发者从零摸索完成的作品。如果 **Minimalist Notebook** 对你的英语学习有一点点帮助，欢迎在项目右上角点亮一颗 **Star ⭐**，你的鼓励是我持续更新的最大动力！
+
+如有问题、建议或想法，欢迎在 [Issues](https://github.com/ShrimpMarsh/MinimalistNotebook/issues) 提交反馈。🙌

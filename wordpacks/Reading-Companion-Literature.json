@@ -1,0 +1,708 @@
+{
+  "packName": "Reading Companion: Literature",
+  "packDescription": "100 words that appear frequently in novels, short stories, and literary criticism. From classic English literature to contemporary fiction — these are the words that bring nuance, atmosphere, and precision to storytelling. Perfect for readers who want to enjoy English novels in the original.",
+  "packVersion": 2,
+  "language": "en",
+  "words": [
+    {
+      "word": "allusion",
+      "englishMeaning": "An indirect or passing reference to something without explicit mention",
+      "chineseMeaning": "暗指\n典故",
+      "sentence": "The novel is filled with allusions to Greek mythology that reward a well-read reader.",
+      "note": ""
+    },
+    {
+      "word": "ambiguous",
+      "englishMeaning": "Open to more than one interpretation\nhaving a double meaning",
+      "chineseMeaning": "模糊的\n模棱两可的",
+      "sentence": "The ending of the story is deliberately ambiguous, leaving readers to decide for themselves.",
+      "note": ""
+    },
+    {
+      "word": "anguish",
+      "englishMeaning": "Severe mental or physical pain or suffering",
+      "chineseMeaning": "极度痛苦\nanguish",
+      "sentence": "The protagonist's face was a mask of anguish as she read the letter.",
+      "note": ""
+    },
+    {
+      "word": "atmosphere",
+      "englishMeaning": "The pervading mood or tone of a place, situation, or work of art",
+      "chineseMeaning": "氛围\n气氛",
+      "sentence": "The author creates a haunting atmosphere through vivid descriptions of the abandoned house.",
+      "note": ""
+    },
+    {
+      "word": "bleak",
+      "englishMeaning": "Lacking vegetation and exposed to the elements\ndreary and unwelcoming",
+      "chineseMeaning": "阴冷的\n荒凉的\n暗淡的",
+      "sentence": "The landscape was bleak and empty, with nothing but grey sky stretching to the horizon.",
+      "note": ""
+    },
+    {
+      "word": "brevity",
+      "englishMeaning": "Concise and exact use of words in writing or speech\nshortness of time",
+      "chineseMeaning": "简洁\n短暂",
+      "sentence": "The beauty of poetry lies in its brevity — every word must carry its weight.",
+      "note": ""
+    },
+    {
+      "word": "captivate",
+      "englishMeaning": "To attract and hold the attention or interest of someone completely",
+      "chineseMeaning": "迷住\n使着迷",
+      "sentence": "The storyteller captivated the audience with tales of distant lands and ancient magic.",
+      "note": ""
+    },
+    {
+      "word": "contemplate",
+      "englishMeaning": "To look thoughtfully for a long time\nto think about something deeply",
+      "chineseMeaning": "沉思\n凝视\n仔细考虑",
+      "sentence": "She stood at the window, contemplating the rain falling on the empty street below.",
+      "note": ""
+    },
+    {
+      "word": "cryptic",
+      "englishMeaning": "Having a meaning that is mysterious or difficult to understand",
+      "chineseMeaning": "神秘的\n含义隐晦的",
+      "sentence": "The old man left a cryptic note that nobody in the family could decipher.",
+      "note": ""
+    },
+    {
+      "word": "culmination",
+      "englishMeaning": "The highest or climactic point of something, especially after a long development",
+      "chineseMeaning": "顶点\n高潮\n最终结果",
+      "sentence": "The final chapter is the culmination of years of tension between the two families.",
+      "note": ""
+    },
+    {
+      "word": "daunting",
+      "englishMeaning": "Seeming difficult to deal with\nintimidating",
+      "chineseMeaning": "令人望而生畏的\n使人气馁的",
+      "sentence": "The task of writing a novel seemed daunting to the young aspiring author.",
+      "note": ""
+    },
+    {
+      "word": "delve",
+      "englishMeaning": "To reach into something deeply\nto research or examine a subject thoroughly",
+      "chineseMeaning": "深入探索\n钻研",
+      "sentence": "The memoir delves into the author's troubled childhood with unflinching honesty.",
+      "note": ""
+    },
+    {
+      "word": "desolate",
+      "englishMeaning": "Feeling or showing great unhappiness or loneliness\nbarren and empty",
+      "chineseMeaning": "荒凉的\n孤寂凄凉的",
+      "sentence": "After the funeral, he felt utterly desolate, as though the world had lost all colour.",
+      "note": ""
+    },
+    {
+      "word": "dilemma",
+      "englishMeaning": "A situation in which a difficult choice has to be made between two alternatives",
+      "chineseMeaning": "两难困境\n进退维谷",
+      "sentence": "The hero faced a moral dilemma: save his friend or prevent the disaster.",
+      "note": ""
+    },
+    {
+      "word": "dismay",
+      "englishMeaning": "A sudden feeling of concern and disappointment",
+      "chineseMeaning": "沮丧\n惊慌\n失望",
+      "sentence": "To her dismay, she realised the manuscript she had been working on for months was missing.",
+      "note": ""
+    },
+    {
+      "word": "dwelling",
+      "englishMeaning": "A house, flat, or other place of residence",
+      "chineseMeaning": "住所\n住处",
+      "sentence": "The old stone dwelling had stood on the hill for over three hundred years.",
+      "note": ""
+    },
+    {
+      "word": "eloquent",
+      "englishMeaning": "Fluent or persuasive in speaking or writing\nclearly expressing meaning",
+      "chineseMeaning": "雄辩的\n富有表现力的",
+      "sentence": "Her silence was more eloquent than any speech he could have imagined.",
+      "note": ""
+    },
+    {
+      "word": "embrace",
+      "englishMeaning": "To hold closely in one's arms\nto accept or support willingly and enthusiastically",
+      "chineseMeaning": "拥抱\n欣然接受",
+      "sentence": "The small town embraced the stranger as though he had always belonged there.",
+      "note": ""
+    },
+    {
+      "word": "enigma",
+      "englishMeaning": "A person or thing that is mysterious, puzzling, or difficult to understand",
+      "chineseMeaning": "谜一样的人或事",
+      "sentence": "The old poet remained an enigma to those who knew him, revealing little of his past.",
+      "note": ""
+    },
+    {
+      "word": "evoke",
+      "englishMeaning": "To bring a feeling, memory, or image into the mind",
+      "chineseMeaning": "唤起\n引发（情感或回忆）",
+      "sentence": "The scent of lavender evoked memories of her grandmother's garden.",
+      "note": ""
+    },
+    {
+      "word": "fathom",
+      "englishMeaning": "To understand something after much thought\nto measure the depth of water",
+      "chineseMeaning": "领悟\n理解\n测得…的深度",
+      "sentence": "He could not fathom why she would abandon everything she had worked for.",
+      "note": ""
+    },
+    {
+      "word": "foreshadow",
+      "englishMeaning": "To be a warning or indication of a future event",
+      "chineseMeaning": "预示\n是…的预兆",
+      "sentence": "The storm that opened the novel foreshadows the tragic events to come.",
+      "note": ""
+    },
+    {
+      "word": "gloom",
+      "englishMeaning": "Partial or total darkness\na state of deep sadness or hopelessness",
+      "chineseMeaning": "昏暗\n忧郁\n沮丧",
+      "sentence": "A heavy gloom settled over the household after the news of the accident arrived.",
+      "note": ""
+    },
+    {
+      "word": "grief",
+      "englishMeaning": "Deep sorrow, especially caused by someone's death",
+      "chineseMeaning": "悲痛\n忧伤",
+      "sentence": "The novel is a profound meditation on love and the nature of grief.",
+      "note": ""
+    },
+    {
+      "word": "grim",
+      "englishMeaning": "Very serious and gloomy\ndepressing or worrying",
+      "chineseMeaning": "阴沉的\n严峻的\n令人沮丧的",
+      "sentence": "The old house had a grim appearance, with its boarded windows and rusted gate.",
+      "note": ""
+    },
+    {
+      "word": "haunting",
+      "englishMeaning": "Poignant and evocative\ndifficult to forget, in a sad or beautiful way",
+      "chineseMeaning": "令人难忘的\n萦绕心头的",
+      "sentence": "The melody was so haunting that it stayed with her for days after she heard it.",
+      "note": ""
+    },
+    {
+      "word": "hesitate",
+      "englishMeaning": "To pause before saying or doing something, especially through uncertainty",
+      "chineseMeaning": "犹豫\n踌躇",
+      "sentence": "She hesitated at the door, her hand hovering over the handle, afraid of what she might find.",
+      "note": ""
+    },
+    {
+      "word": "imminent",
+      "englishMeaning": "About to happen\nimpending and often threatening",
+      "chineseMeaning": "即将发生的\n迫在眉睫的",
+      "sentence": "The sense of imminent danger hung over every page of the thriller.",
+      "note": ""
+    },
+    {
+      "word": "implore",
+      "englishMeaning": "To beg someone earnestly or desperately to do something",
+      "chineseMeaning": "恳求\n哀求",
+      "sentence": "'Please don't go,' she implored, her voice barely above a whisper.",
+      "note": ""
+    },
+    {
+      "word": "inevitable",
+      "englishMeaning": "Certain to happen\nunavoidable",
+      "chineseMeaning": "不可避免的\n必然发生的",
+      "sentence": "The lovers knew their parting was inevitable, yet they clung to each stolen moment.",
+      "note": ""
+    },
+    {
+      "word": "innocence",
+      "englishMeaning": "The state of being not guilty\nlack of knowledge of evil, especially as a child",
+      "chineseMeaning": "清白\n天真\n纯真",
+      "sentence": "The novel traces the loss of innocence as the children confront the harsh realities of war.",
+      "note": ""
+    },
+    {
+      "word": "intricate",
+      "englishMeaning": "Very complicated or detailed\nelaborately constructed",
+      "chineseMeaning": "错综复杂的\n精细的",
+      "sentence": "The plot is so intricate that every seemingly minor detail becomes significant by the end.",
+      "note": ""
+    },
+    {
+      "word": "lament",
+      "englishMeaning": "To express passionate grief or regret\na song or poem expressing sorrow",
+      "chineseMeaning": "哀悼\n悲叹\n挽歌",
+      "sentence": "The old woman lamented the passing of a time when neighbours knew each other's names.",
+      "note": ""
+    },
+    {
+      "word": "luminous",
+      "englishMeaning": "Full of or shedding light\nbright or shining, especially in the dark",
+      "chineseMeaning": "发光的\n明亮的\n光辉的",
+      "sentence": "The moon cast a luminous glow across the surface of the lake.",
+      "note": ""
+    },
+    {
+      "word": "melancholy",
+      "englishMeaning": "A deep, persistent sadness\na pensive sadness with no obvious cause",
+      "chineseMeaning": "忧郁\n忧伤",
+      "sentence": "There was a quiet melancholy in his eyes that spoke of losses he never discussed.",
+      "note": ""
+    },
+    {
+      "word": "metaphor",
+      "englishMeaning": "A figure of speech in which a word or phrase is applied to something it does not literally denote",
+      "chineseMeaning": "隐喻\n暗喻",
+      "sentence": "The shipwreck serves as a metaphor for the collapse of the protagonist's illusions.",
+      "note": ""
+    },
+    {
+      "word": "murmur",
+      "englishMeaning": "A low, continuous, indistinct sound\nto speak in a soft, quiet voice",
+      "chineseMeaning": "低语\n喃喃声\nmurmuring",
+      "sentence": "The stream murmured gently as it wound its way through the forest.",
+      "note": ""
+    },
+    {
+      "word": "narrative",
+      "englishMeaning": "A spoken or written account of connected events\na story",
+      "chineseMeaning": "叙事\n叙述",
+      "sentence": "The novel employs a non-linear narrative, jumping between three different time periods.",
+      "note": ""
+    },
+    {
+      "word": "nostalgia",
+      "englishMeaning": "A sentimental longing or wistful affection for the past",
+      "chineseMeaning": "怀旧\n乡愁",
+      "sentence": "The old photographs filled him with nostalgia for summers long gone.",
+      "note": ""
+    },
+    {
+      "word": "ominous",
+      "englishMeaning": "Giving the impression that something bad or unpleasant is going to happen",
+      "chineseMeaning": "不祥的\n预兆不好的",
+      "sentence": "An ominous silence fell over the crowd as the stranger approached.",
+      "note": ""
+    },
+    {
+      "word": "parable",
+      "englishMeaning": "A simple story used to illustrate a moral or spiritual lesson",
+      "chineseMeaning": "寓言\n道德故事",
+      "sentence": "The novel reads like a modern parable, warning against the dangers of unchecked ambition.",
+      "note": ""
+    },
+    {
+      "word": "pathos",
+      "englishMeaning": "A quality that evokes pity, sadness, or tenderness",
+      "chineseMeaning": "伤感力\n悲悯\n令人同情的力量",
+      "sentence": "The scene was filled with pathos as the old soldier saluted his fallen comrade's grave.",
+      "note": ""
+    },
+    {
+      "word": "perplex",
+      "englishMeaning": "To cause someone to feel confused or baffled",
+      "chineseMeaning": "使困惑\n使费解",
+      "sentence": "The riddle perplexed the villagers, and none could offer a satisfactory answer.",
+      "note": ""
+    },
+    {
+      "word": "portray",
+      "englishMeaning": "To depict or describe in words or pictures\nto play a role in a performance",
+      "chineseMeaning": "描绘\n刻画\n扮演",
+      "sentence": "The author portrays the city as a living character, with moods that shift from dawn to dusk.",
+      "note": ""
+    },
+    {
+      "word": "profound",
+      "englishMeaning": "Very great or intense\nhaving deep meaning or significance",
+      "chineseMeaning": "深刻的\n意义深远的",
+      "sentence": "The novel asks profound questions about what it means to be human.",
+      "note": ""
+    },
+    {
+      "word": "prologue",
+      "englishMeaning": "A separate introductory section of a literary or musical work",
+      "chineseMeaning": "序言\n开场白",
+      "sentence": "The prologue introduces the narrator as an old man looking back on his youth.",
+      "note": ""
+    },
+    {
+      "word": "provoke",
+      "englishMeaning": "To stimulate or give rise to a reaction or feeling, typically a strong one",
+      "chineseMeaning": "激起\n引发\n挑衅",
+      "sentence": "The author's daring prose provoked both outrage and admiration among critics.",
+      "note": ""
+    },
+    {
+      "word": "reckon",
+      "englishMeaning": "To consider or regard\nto think or suppose\nto count or calculate",
+      "chineseMeaning": "认为\n估计\n计算",
+      "sentence": "I reckon she is the finest living writer in the English language.",
+      "note": ""
+    },
+    {
+      "word": "recollect",
+      "englishMeaning": "To remember something after consciously trying to do so",
+      "chineseMeaning": "回忆\n追忆",
+      "sentence": "She tried to recollect the details of the dream, but they slipped away like morning mist.",
+      "note": ""
+    },
+    {
+      "word": "redemption",
+      "englishMeaning": "The action of being saved from sin, error, or evil\nthe act of making up for a past mistake",
+      "chineseMeaning": "救赎\n赎罪\n弥补",
+      "sentence": "The story is ultimately one of redemption — a man finding grace after a lifetime of mistakes.",
+      "note": ""
+    },
+    {
+      "word": "reminisce",
+      "englishMeaning": "To indulge in enjoyable recollection of past events",
+      "chineseMeaning": "回忆\n缅怀往事",
+      "sentence": "The old friends sat by the fire, reminiscing about their university days.",
+      "note": ""
+    },
+    {
+      "word": "reproach",
+      "englishMeaning": "To express disapproval or disappointment\na cause for blame or criticism",
+      "chineseMeaning": "责备\n批评\n耻辱",
+      "sentence": "Her gaze was filled with reproach, though she said nothing at all.",
+      "note": ""
+    },
+    {
+      "word": "resolve",
+      "englishMeaning": "To settle or find a solution\nfirm determination to do something",
+      "chineseMeaning": "解决\n决心",
+      "sentence": "The conflict between the two brothers is not resolved until the final chapter.",
+      "note": ""
+    },
+    {
+      "word": "reticent",
+      "englishMeaning": "Not revealing one's thoughts or feelings readily\nreserved",
+      "chineseMeaning": "沉默寡言的\n含蓄内敛的",
+      "sentence": "The protagonist is a reticent man who says more in his letters than in conversation.",
+      "note": ""
+    },
+    {
+      "word": "reverie",
+      "englishMeaning": "A state of being pleasantly lost in one's thoughts\na daydream",
+      "chineseMeaning": "幻想\n白日梦\n沉思",
+      "sentence": "She was shaken from her reverie by the sound of the telephone ringing.",
+      "note": ""
+    },
+    {
+      "word": "scrutiny",
+      "englishMeaning": "Close and critical observation or examination",
+      "chineseMeaning": "仔细审视\n严密监督",
+      "sentence": "The author's every sentence came under the scrutiny of the exacting editor.",
+      "note": ""
+    },
+    {
+      "word": "sensation",
+      "englishMeaning": "A physical feeling\na widespread reaction of interest and excitement",
+      "chineseMeaning": "感觉\n轰动",
+      "sentence": "The novel caused a sensation when it was first published, selling out within days.",
+      "note": ""
+    },
+    {
+      "word": "sentiment",
+      "englishMeaning": "A view or opinion formed or held by feeling\ntender or romantic feeling",
+      "chineseMeaning": "情感\n情绪\n观点",
+      "sentence": "The story is touching without being overly sentimental — a delicate balance.",
+      "note": ""
+    },
+    {
+      "word": "sincere",
+      "englishMeaning": "Free from pretence or deceit\ngenuine and honest in feeling",
+      "chineseMeaning": "真诚的\n真挚的",
+      "sentence": "His apology was sincere, and she could see the regret written on his face.",
+      "note": ""
+    },
+    {
+      "word": "solicit",
+      "englishMeaning": "To ask for or try to obtain something from someone\nto entreat",
+      "chineseMeaning": "请求\n征求\n招揽",
+      "sentence": "The charity sent volunteers to solicit donations in the town square.",
+      "note": ""
+    },
+    {
+      "word": "sombre",
+      "englishMeaning": "Dark and gloomy\nhaving or conveying a feeling of deep seriousness and sadness",
+      "chineseMeaning": "阴沉的\n忧郁的\n严肃的",
+      "sentence": "The procession moved in sombre silence through the cold morning streets.",
+      "note": ""
+    },
+    {
+      "word": "soothe",
+      "englishMeaning": "To gently calm or relieve pain, distress, or anger",
+      "chineseMeaning": "安慰\n抚慰\n减轻",
+      "sentence": "The sound of rain against the window soothed her restless mind.",
+      "note": ""
+    },
+    {
+      "word": "speculate",
+      "englishMeaning": "To form a theory or conjecture without firm evidence",
+      "chineseMeaning": "推测\n猜测",
+      "sentence": "The narrator speculates about what might have happened if the letter had arrived a day earlier.",
+      "note": ""
+    },
+    {
+      "word": "stagnant",
+      "englishMeaning": "Having no current or flow\nshowing no activity or development",
+      "chineseMeaning": "停滞的\n不流动的\n不发展的",
+      "sentence": "The pond was stagnant, covered with green algae and dead leaves.",
+      "note": ""
+    },
+    {
+      "word": "stifle",
+      "englishMeaning": "To restrain or suppress a thought, feeling, or action\nto make someone unable to breathe",
+      "chineseMeaning": "抑制\n扼杀\n使窒息",
+      "sentence": "She had to stifle a laugh when the cat walked across the keyboard during the serious meeting.",
+      "note": ""
+    },
+    {
+      "word": "stir",
+      "englishMeaning": "To move slightly\nto arouse a feeling or reaction\nto mix",
+      "chineseMeaning": "搅动\n激起\n微动",
+      "sentence": "The speech stirred something deep within her — a longing she had long buried.",
+      "note": ""
+    },
+    {
+      "word": "subdued",
+      "englishMeaning": "Quiet and rather reflective or depressed\nlow in intensity",
+      "chineseMeaning": "压抑的\n低沉的\n温和的",
+      "sentence": "The mood at the dinner table was subdued after the argument earlier that afternoon.",
+      "note": ""
+    },
+    {
+      "word": "sublime",
+      "englishMeaning": "Of outstanding spiritual, artistic, or intellectual worth\nof such excellence as to inspire awe",
+      "chineseMeaning": "崇高的\n壮丽的\n卓越的",
+      "sentence": "The view from the mountain peak was sublime — beyond anything words could capture.",
+      "note": ""
+    },
+    {
+      "word": "sullen",
+      "englishMeaning": "Bad-tempered and sulky\ngloomy and slow-moving",
+      "chineseMeaning": "愠怒的\n闷闷不乐的\n阴沉的",
+      "sentence": "The teenager sat in sullen silence, refusing to answer any questions.",
+      "note": ""
+    },
+    {
+      "word": "surge",
+      "englishMeaning": "A sudden powerful forward or upward movement, especially of emotion",
+      "chineseMeaning": "涌起\n激增\n（情感）汹涌",
+      "sentence": "A surge of relief washed over him when he saw the familiar handwriting on the envelope.",
+      "note": ""
+    },
+    {
+      "word": "suspense",
+      "englishMeaning": "A state or feeling of excited or anxious uncertainty about what may happen",
+      "chineseMeaning": "悬念\n悬疑",
+      "sentence": "The author masterfully builds suspense chapter after chapter until the shocking revelation.",
+      "note": ""
+    },
+    {
+      "word": "swift",
+      "englishMeaning": "Happening quickly or promptly\nmoving at high speed",
+      "chineseMeaning": "迅速的\n敏捷的",
+      "sentence": "The messenger was swift, covering the distance in half the expected time.",
+      "note": ""
+    },
+    {
+      "word": "tender",
+      "englishMeaning": "Showing gentleness and care\nsoft and delicate\nsensitive to pain",
+      "chineseMeaning": "温柔的\n柔软的\n脆弱的",
+      "sentence": "There was a tender moment between father and daughter that brought tears to the audience.",
+      "note": ""
+    },
+    {
+      "word": "torment",
+      "englishMeaning": "Severe physical or mental suffering\nthe source of such suffering",
+      "chineseMeaning": "折磨\n痛苦",
+      "sentence": "The memory of that night tormented him for the rest of his life.",
+      "note": ""
+    },
+    {
+      "word": "tranquil",
+      "englishMeaning": "Free from disturbance\ncalm and peaceful",
+      "chineseMeaning": "宁静的\n平静的",
+      "sentence": "The lake was tranquil at dawn, its surface like polished glass.",
+      "note": ""
+    },
+    {
+      "word": "tumult",
+      "englishMeaning": "A loud, confused noise, especially of a crowd\na state of confusion and agitation",
+      "chineseMeaning": "喧嚣\n骚动\n混乱",
+      "sentence": "The city was in tumult as news of the victory spread through the streets.",
+      "note": ""
+    },
+    {
+      "word": "unfurl",
+      "englishMeaning": "To spread out from a rolled or folded state\nto become fully developed or revealed",
+      "chineseMeaning": "展开\n铺开\n展现",
+      "sentence": "The story unfurls like a flower, each petal revealing a deeper layer of mystery.",
+      "note": ""
+    },
+    {
+      "word": "unravel",
+      "englishMeaning": "To undo twisted or tangled threads\nto investigate and solve\nto collapse or fall apart",
+      "chineseMeaning": "解开\nunravel a mystery\n崩溃瓦解",
+      "sentence": "The detective carefully unravels the clues hidden in the victim's diary.",
+      "note": ""
+    },
+    {
+      "word": "vivid",
+      "englishMeaning": "Producing powerful images, memories, or feelings in the mind\nintensely bright",
+      "chineseMeaning": "生动的\n鲜活的\n鲜明的",
+      "sentence": "Her descriptions were so vivid that I felt I was walking through the streets of Paris myself.",
+      "note": ""
+    },
+    {
+      "word": "wander",
+      "englishMeaning": "To walk or move in a leisurely, aimless way\nto stray from a path or subject",
+      "chineseMeaning": "漫步\n闲逛\n走神",
+      "sentence": "He would often wander through the old quarter, discovering hidden courtyards and forgotten alleyways.",
+      "note": ""
+    },
+    {
+      "word": "whisper",
+      "englishMeaning": "To speak very softly using breath without vocal cords\na soft rustling sound",
+      "chineseMeaning": "低语\n耳语\n沙沙声",
+      "sentence": "The leaves whispered in the breeze, as if sharing secrets of the forest.",
+      "note": ""
+    },
+    {
+      "word": "yearn",
+      "englishMeaning": "To have an intense feeling of longing for something, especially something lost or unattainable",
+      "chineseMeaning": "渴望\n怀念\n向往",
+      "sentence": "She yearned for the simplicity of childhood, before life became so complicated.",
+      "note": ""
+    },
+    {
+      "word": "zeal",
+      "englishMeaning": "Great energy or enthusiasm in pursuit of a cause or an objective",
+      "chineseMeaning": "热情\n热忱\n狂热",
+      "sentence": "The young poet pursued his art with a zeal that bordered on obsession.",
+      "note": ""
+    },
+    {
+      "word": "allure",
+      "englishMeaning": "The quality of being powerfully attractive or fascinating",
+      "chineseMeaning": "诱惑力\n魅力",
+      "sentence": "The allure of the unknown has driven explorers and storytellers since the beginning of time.",
+      "note": ""
+    },
+    {
+      "word": "bewilder",
+      "englishMeaning": "To cause someone to become perplexed and confused",
+      "chineseMeaning": "使困惑\n使不知所措",
+      "sentence": "The strange customs of the island tribe bewildered the newly arrived travellers.",
+      "note": ""
+    },
+    {
+      "word": "clamour",
+      "englishMeaning": "A loud and confused noise, especially of people shouting\na strong demand or protest",
+      "chineseMeaning": "喧闹\n喧嚣\n强烈要求",
+      "sentence": "The clamour of the marketplace faded as they turned into the quiet alley.",
+      "note": ""
+    },
+    {
+      "word": "dread",
+      "englishMeaning": "Great fear or apprehension about something that may happen",
+      "chineseMeaning": "恐惧\n畏惧\ndread something",
+      "sentence": "She woke with a sense of dread, knowing that today she would have to face him.",
+      "note": ""
+    },
+    {
+      "word": "ecstasy",
+      "englishMeaning": "An overwhelming feeling of great happiness or joyful excitement",
+      "chineseMeaning": "狂喜\n极度高兴",
+      "sentence": "The lovers were in a state of ecstasy, oblivious to the world around them.",
+      "note": ""
+    },
+    {
+      "word": "fury",
+      "englishMeaning": "Wild or violent anger\na surge of intense emotion",
+      "chineseMeaning": "狂怒\n暴怒",
+      "sentence": "His eyes burned with fury as he read the insulting letter.",
+      "note": ""
+    },
+    {
+      "word": "gaze",
+      "englishMeaning": "To look steadily and intently, especially in admiration, surprise, or thought",
+      "chineseMeaning": "凝视\n注视",
+      "sentence": "She gazed at the stars, wondering if anyone out there was gazing back.",
+      "note": ""
+    },
+    {
+      "word": "glimpse",
+      "englishMeaning": "A brief or partial view\na momentary or transitory appearance",
+      "chineseMeaning": "一瞥\nglimpse of something",
+      "sentence": "Through the curtains, he caught a glimpse of the woman in the garden.",
+      "note": ""
+    },
+    {
+      "word": "haste",
+      "englishMeaning": "Excessive speed or urgency of movement or action\nhurry",
+      "chineseMeaning": "匆忙\n仓促",
+      "sentence": "Married in haste, they repented at leisure — a truth as old as time.",
+      "note": ""
+    },
+    {
+      "word": "hinder",
+      "englishMeaning": "To create difficulties that delay or prevent progress",
+      "chineseMeaning": "阻碍\n妨碍",
+      "sentence": "The heavy rain hindered their journey, turning the roads into rivers of mud.",
+      "note": ""
+    },
+    {
+      "word": "idle",
+      "englishMeaning": "Not working or active\nwithout purpose or effect\nlazy",
+      "chineseMeaning": "闲置的\n无所事事的\n懒散的",
+      "sentence": "He spent the afternoon in idle contemplation, watching the clouds drift across the sky.",
+      "note": ""
+    },
+    {
+      "word": "jeer",
+      "englishMeaning": "To make rude and mocking remarks at someone",
+      "chineseMeaning": "嘲笑\n嘲弄",
+      "sentence": "The crowd jeered as the defeated general was led through the streets.",
+      "note": ""
+    },
+    {
+      "word": "quiver",
+      "englishMeaning": "To tremble or shake with a slight rapid motion",
+      "chineseMeaning": "颤抖\n微微震动",
+      "sentence": "Her lower lip quivered as she fought back the tears.",
+      "note": ""
+    },
+    {
+      "word": "relentless",
+      "englishMeaning": "Unceasingly intense\nharsh and inflexible",
+      "chineseMeaning": "不懈的\n无情的\n持续强烈的",
+      "sentence": "The rain was relentless, pounding against the windows hour after hour.",
+      "note": ""
+    },
+    {
+      "word": "scorn",
+      "englishMeaning": "A feeling of contempt for someone or something regarded as worthless or inferior",
+      "chineseMeaning": "轻蔑\n鄙视",
+      "sentence": "She regarded his offer with scorn, turning away without a word.",
+      "note": ""
+    },
+    {
+      "word": "shudder",
+      "englishMeaning": "To tremble or shake suddenly, typically as a result of fear, cold, or revulsion",
+      "chineseMeaning": "战栗\n发抖",
+      "sentence": "A cold shudder ran down his spine as the door creaked open by itself.",
+      "note": ""
+    },
+    {
+      "word": "woe",
+      "englishMeaning": "Great sorrow or distress",
+      "chineseMeaning": "悲痛\n苦难",
+      "sentence": "The tale is one of heartbreak and woe.",
+      "note": ""
+    }
+  ]
+}

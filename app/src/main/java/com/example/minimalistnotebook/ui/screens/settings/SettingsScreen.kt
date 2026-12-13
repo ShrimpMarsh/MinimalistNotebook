@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.example.minimalistnotebook.data.AppPreferences
 import com.example.minimalistnotebook.data.ReminderPreferences
 import com.example.minimalistnotebook.service.ReminderScheduler
 import com.example.minimalistnotebook.ui.theme.*
@@ -55,17 +56,27 @@ import java.util.Locale
 fun SettingsScreen(
     onBack: () -> Unit,
     onExport: suspend () -> String,
-    reminderPrefs: ReminderPreferences?
+    onExportWordPack: suspend () -> String = { "" },
+    reminderPrefs: ReminderPreferences?,
+    appPrefs: AppPreferences? = null
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val reminderSettings by (reminderPrefs?.settings?.collectAsState(initial = ReminderPreferences.ReminderSettings())
         ?: remember { mutableStateOf(ReminderPreferences.ReminderSettings()) })
 
+    val appSettings by appPrefs?.settings?.collectAsState(initial = AppPreferences.AppSettings())
+        ?: remember { mutableStateOf(AppPreferences.AppSettings()) }
+
     var showReminderDialog by remember { mutableStateOf(false) }
     var editingHour by remember { mutableIntStateOf(reminderSettings.hour) }
     var editingMinute by remember { mutableIntStateOf(reminderSettings.minute) }
     var showAboutDialog by remember { mutableStateOf(false) }
+    var showDailyWordsDialog by remember { mutableStateOf(false) }
+
+    // Phase 3.9: 中/英 切换
+    var useChinese by remember { mutableStateOf(false) }
+    val T = if (useChinese) SettingsStrings.ZH else SettingsStrings.EN
 
     // 通知权限申请器（Android 13 及以上）
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -76,7 +87,7 @@ fun SettingsScreen(
         } else {
             Toast.makeText(
                 context,
-                "未开启通知权限，复习提醒将无法弹出",
+                "Notification permission is required for review reminders to work.",
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -116,7 +127,31 @@ fun SettingsScreen(
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "导出失败: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, "Export failed: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+    }
+
+    // Phase 4.8: 导出词包 Launcher
+    var pendingWordPackJson by remember { mutableStateOf<String?>(null) }
+    val exportWordPackLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        val json = pendingWordPackJson ?: return@rememberLauncherForActivityResult
+        if (uri != null) {
+            coroutineScope.launch(Dispatchers.IO) {
+                try {
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(json.toByteArray())
+                    }
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(context, "Word pack exported", Toast.LENGTH_SHORT).show()
+                    }
+                } catch (e: Exception) {
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(context, "Export failed: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
                     }
                 }
             }
@@ -163,12 +198,12 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(48.dp))
 
             // 标题
-            Text("Settings", fontSize = 36.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, color = DeepText)
+            Text(T.settings, fontSize = 36.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, color = DeepText)
             Spacer(modifier = Modifier.height(40.dp))
 
             // ========== 功能卡片列表 ==========
             // --- Export Data ---
-            SettingCard(title = "📤 Export Data", subtitle = "Backup your word list as JSON") {
+            SettingCard(title = T.exportData, subtitle = T.exportSubtitle) {
                 coroutineScope.launch {
                     pendingExportJson = onExport()
                     exportLauncher.launch("minimalist_notebook_backup.json")
@@ -177,10 +212,20 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
+            // --- Export as Word Pack ---
+            SettingCard(title = T.exportWordPack, subtitle = T.exportWordPackSubtitle) {
+                coroutineScope.launch {
+                    pendingWordPackJson = onExportWordPack()
+                    exportWordPackLauncher.launch("word_pack.json")
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
             // --- Review Reminder ---
             SettingCard(
-                title = if (reminderSettings.enabled) "🔔 Daily Review Reminder" else "🔕 Daily Review Reminder",
-                subtitle = if (reminderSettings.enabled) "${"%02d".format(reminderSettings.hour)}:${"%02d".format(reminderSettings.minute)}" else "Tap to configure"
+                title = if (reminderSettings.enabled) T.reminderOn else T.reminderOff,
+                subtitle = if (reminderSettings.enabled) "${"%02d".format(reminderSettings.hour)}:${"%02d".format(reminderSettings.minute)}" else T.tapToConfigure
             ) {
                 editingHour = reminderSettings.hour
                 editingMinute = reminderSettings.minute
@@ -191,8 +236,8 @@ fun SettingsScreen(
 
             // --- Backup Reminder Toggle ---
             SettingToggleCard(
-                title = "💾 Backup Reminder",
-                subtitle = "Remind me to export a backup. Off = snooze 30 days.",
+                title = T.backupReminder,
+                subtitle = T.backupSubtitle,
                 checked = reminderSettings.backupReminderEnabled,
                 onCheckedChange = { enabled ->
                     coroutineScope.launch {
@@ -210,9 +255,33 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             // --- About ---
-            SettingCard(title = "About", subtitle = "Minimalist Notebook v2.0") {
+            SettingCard(title = T.about, subtitle = T.aboutSubtitle) {
                 showAboutDialog = true
             }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // --- Daily New Words ---
+            SettingCard(
+                title = T.dailyNewWords,
+                subtitle = "${T.dailyNewWordsSubtitle} ${appSettings.dailyNewWords} ${T.perDay}."
+            ) {
+                showDailyWordsDialog = true
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // --- 中/英 切换按钮（底部居中） ---
+            Text(
+                text = if (useChinese) T.switchToEnglish else T.switchToChinese,
+                fontSize = 13.sp,
+                fontFamily = FontFamily.Serif,
+                color = DeepText.copy(alpha = 0.45f),
+                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
+                modifier = Modifier
+                    .clickable { useChinese = !useChinese }
+                    .padding(vertical = 8.dp, horizontal = 16.dp)
+            )
 
             Spacer(modifier = Modifier.height(24.dp))
         }
@@ -221,6 +290,7 @@ fun SettingsScreen(
     // 提醒时间设置弹窗
     if (showReminderDialog && reminderPrefs != null) {
         ReminderTimeDialog(
+            useChinese = useChinese,
             hour = editingHour,
             minute = editingMinute,
             onHourChange = { editingHour = it },
@@ -254,7 +324,102 @@ fun SettingsScreen(
 
     // About 弹窗
     if (showAboutDialog) {
-        AboutDialog(onDismiss = { showAboutDialog = false })
+        AboutDialog(useChinese = useChinese, onDismiss = { showAboutDialog = false })
+    }
+
+    // Daily New Words 弹窗
+    if (showDailyWordsDialog && appPrefs != null) {
+        var editingDailyWords by remember { mutableIntStateOf(appSettings.dailyNewWords) }
+
+        androidx.compose.ui.window.Dialog(onDismissRequest = { showDailyWordsDialog = false }) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(PremiumBg, RoundedCornerShape(24.dp))
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(T.dailyNewWords, fontSize = 20.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = DeepText)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(T.dailyWordsDesc, fontSize = 13.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.6f))
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(DeepBurgundy.copy(alpha = 0.1f))
+                            .clickable {
+                                if (editingDailyWords > 1) editingDailyWords--
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("-", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = DeepBurgundy)
+                    }
+
+                    Spacer(modifier = Modifier.width(20.dp))
+                    Text(
+                        text = "$editingDailyWords",
+                        fontSize = 32.sp,
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.Bold,
+                        color = DeepText
+                    )
+                    Spacer(modifier = Modifier.width(20.dp))
+
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(DeepBurgundy.copy(alpha = 0.1f))
+                            .clickable {
+                                if (editingDailyWords < 100) editingDailyWords++
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("+", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = DeepBurgundy)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    Text(
+                        T.cancel,
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.Bold,
+                        color = DeepText.copy(alpha = 0.5f),
+                        modifier = Modifier
+                            .clickable { showDailyWordsDialog = false }
+                            .padding(12.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        T.save,
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.Bold,
+                        color = WarmOrange,
+                        modifier = Modifier
+                            .clickable {
+                                coroutineScope.launch {
+                                    appPrefs.setDailyNewWords(editingDailyWords)
+                                }
+                                showDailyWordsDialog = false
+                            }
+                            .padding(12.dp)
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -264,7 +429,7 @@ private fun checkExactAlarmPermission(context: Context) {
     ) {
         Toast.makeText(
             context,
-            "请在接下来的页面中允许“闹钟和提醒”，以确保准时弹窗",
+            "Allow alarms & reminders on the next screen for on-time notifications.",
             Toast.LENGTH_LONG
         ).show()
         runCatching {
@@ -334,9 +499,10 @@ private fun SettingCard(title: String, subtitle: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun AboutDialog(onDismiss: () -> Unit) {
+private fun AboutDialog(useChinese: Boolean, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val repoUrl = "https://github.com/ShrimpMarsh/MinimalistNotebook"
+    val A = if (useChinese) SettingsStrings.ZH else SettingsStrings.EN
 
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         Column(
@@ -348,7 +514,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
         ) {
             // 标题
             Text(
-                "Minimalist Notebook",
+                A.aboutTitle,
                 fontSize = 24.sp,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Black,
@@ -356,7 +522,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                "v2.0",
+                A.aboutVersion,
                 fontSize = 16.sp,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Bold,
@@ -369,14 +535,14 @@ private fun AboutDialog(onDismiss: () -> Unit) {
 
             // 开发者
             Text(
-                "Independent Developer • ShrimpMarsh",
+                A.aboutDeveloper,
                 fontSize = 15.sp,
                 fontFamily = FontFamily.Serif,
                 color = DeepText,
                 lineHeight = 22.sp
             )
             Text(
-                "Free & Open Source",
+                A.aboutLicense,
                 fontSize = 14.sp,
                 fontFamily = FontFamily.Serif,
                 color = DeepBurgundy,
@@ -387,7 +553,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
 
             // 项目地址
             Text(
-                "Repository",
+                A.aboutRepository,
                 fontSize = 13.sp,
                 fontFamily = FontFamily.Serif,
                 color = DeepText.copy(alpha = 0.5f)
@@ -406,7 +572,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
 
             // GitHub star support文案
             Text(
-                "⭐ Support the Project",
+                A.aboutSupportTitle,
                 fontSize = 18.sp,
                 fontFamily = FontFamily.Serif,
                 fontWeight = FontWeight.Bold,
@@ -414,7 +580,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                "If this app helps you,\ngive it a star on GitHub ❤️",
+                A.aboutSupportDesc,
                 fontSize = 13.sp,
                 fontFamily = FontFamily.Serif,
                 color = DeepText.copy(alpha = 0.65f),
@@ -442,7 +608,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    "Star on GitHub ⭐",
+                    A.aboutStarBtn,
                     fontSize = 15.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Bold,
@@ -463,7 +629,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    "Close",
+                    A.aboutClose,
                     fontSize = 16.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Bold,
@@ -476,6 +642,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
 
 @Composable
 private fun ReminderTimeDialog(
+    useChinese: Boolean,
     hour: Int,
     minute: Int,
     onHourChange: (Int) -> Unit,
@@ -485,6 +652,7 @@ private fun ReminderTimeDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val R = if (useChinese) SettingsStrings.ZH else SettingsStrings.EN
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
@@ -493,7 +661,7 @@ private fun ReminderTimeDialog(
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Review Reminder", fontSize = 20.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = DeepText)
+            Text(R.reminderDialogTitle, fontSize = 20.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, color = DeepText)
             Spacer(modifier = Modifier.height(16.dp))
 
             // 开关
@@ -502,7 +670,7 @@ private fun ReminderTimeDialog(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Enable Reminder", fontSize = 16.sp, fontFamily = FontFamily.Serif, color = DeepText)
+                Text(R.enableLabel, fontSize = 16.sp, fontFamily = FontFamily.Serif, color = DeepText)
                 Box(
                     modifier = Modifier
                         .size(48.dp, 28.dp)
@@ -534,14 +702,14 @@ private fun ReminderTimeDialog(
                         value = hour,
                         range = 0..23,
                         onChange = onHourChange,
-                        label = "Hour"
+                        label = R.timeHour
                     )
                     Text(":", fontSize = 28.sp, fontFamily = FontFamily.Serif, color = DeepText, modifier = Modifier.padding(horizontal = 6.dp))
                     TimeWheelColumn(
                         value = minute,
                         range = 0..59,
                         onChange = onMinuteChange,
-                        label = "Min"
+                        label = R.timeMin
                     )
                 }
             }
@@ -553,7 +721,7 @@ private fun ReminderTimeDialog(
                 horizontalArrangement = Arrangement.End
             ) {
                 Text(
-                    "Cancel",
+                    R.dialogCancel,
                     fontSize = 16.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Bold,
@@ -564,7 +732,7 @@ private fun ReminderTimeDialog(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    "Save",
+                    R.dialogSave,
                     fontSize = 16.sp,
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Bold,
@@ -687,5 +855,124 @@ private fun TimeWheelColumn(
 
         Spacer(modifier = Modifier.height(4.dp))
         Text(label, fontSize = 12.sp, fontFamily = FontFamily.Serif, color = DeepText.copy(alpha = 0.4f))
+    }
+}
+
+// ========== 中/英 字符串资源 ==========
+data class SettingsStrings(
+    val settings: String,
+    val exportData: String,
+    val exportSubtitle: String,
+    val exportWordPack: String,
+    val exportWordPackSubtitle: String,
+    val reminderOn: String,
+    val reminderOff: String,
+    val tapToConfigure: String,
+    val backupReminder: String,
+    val backupSubtitle: String,
+    val about: String,
+    val aboutSubtitle: String,
+    val dailyNewWords: String,
+    val dailyNewWordsSubtitle: String,
+    val perDay: String,
+    val switchToChinese: String,
+    val switchToEnglish: String,
+    val cancel: String,
+    val save: String,
+    val dailyWordsDesc: String,
+    // About dialog
+    val aboutTitle: String,
+    val aboutVersion: String,
+    val aboutDeveloper: String,
+    val aboutLicense: String,
+    val aboutRepository: String,
+    val aboutSupportTitle: String,
+    val aboutSupportDesc: String,
+    val aboutStarBtn: String,
+    val aboutClose: String,
+    // Reminder dialog
+    val reminderDialogTitle: String,
+    val enableLabel: String,
+    val timeHour: String,
+    val timeMin: String,
+    val dialogCancel: String,
+    val dialogSave: String,
+) {
+    companion object {
+        val EN = SettingsStrings(
+            settings = "Settings",
+            exportData = "Export Data",
+            exportSubtitle = "Back up all words to a JSON file",
+            exportWordPack = "Export as Word Pack",
+            exportWordPackSubtitle = "Share a clean word pack (no progress data)",
+            reminderOn = "Review Reminder · On",
+            reminderOff = "Review Reminder",
+            tapToConfigure = "Tap to configure",
+            backupReminder = "Backup Reminder",
+            backupSubtitle = "Remind to export every 7 days",
+            about = "About",
+            aboutSubtitle = "Version · Repo · Support",
+            dailyNewWords = "Daily New Words",
+            dailyNewWordsSubtitle = "New words per session:",
+            perDay = "",
+            switchToChinese = "Switch to 中文",
+            switchToEnglish = "Change to English",
+            cancel = "Cancel",
+            save = "Save",
+            dailyWordsDesc = "How many new words to study each session",
+            aboutTitle = "Minimalist Notebook",
+            aboutVersion = "v3.1",
+            aboutDeveloper = "Independent Developer · ShrimpMarsh",
+            aboutLicense = "Free & Open Source",
+            aboutRepository = "Repository",
+            aboutSupportTitle = "Support the Project",
+            aboutSupportDesc = "If this app helps you,\ngive it a star on GitHub",
+            aboutStarBtn = "Star on GitHub",
+            aboutClose = "Close",
+            reminderDialogTitle = "Review Reminder",
+            enableLabel = "Enable Reminder",
+            timeHour = "Hour",
+            timeMin = "Min",
+            dialogCancel = "Cancel",
+            dialogSave = "Save",
+        )
+
+        val ZH = SettingsStrings(
+            settings = "设置",
+            exportData = "导出数据",
+            exportSubtitle = "将所有单词备份为 JSON 文件",
+            exportWordPack = "导出词包",
+            exportWordPackSubtitle = "分享不含复习进度的纯净词包",
+            reminderOn = "复习提醒 · 已开启",
+            reminderOff = "复习提醒",
+            tapToConfigure = "点击设置",
+            backupReminder = "备份提醒",
+            backupSubtitle = "每 7 天提醒导出一次",
+            about = "关于",
+            aboutSubtitle = "版本 · 仓库 · 支持",
+            dailyNewWords = "每日新增词汇",
+            dailyNewWordsSubtitle = "每轮学习新词:",
+            perDay = "个",
+            switchToChinese = "Switch to 中文",
+            switchToEnglish = "Change to English",
+            cancel = "取消",
+            save = "保存",
+            dailyWordsDesc = "每轮学习多少新词",
+            aboutTitle = "Minimalist Notebook",
+            aboutVersion = "v3.1",
+            aboutDeveloper = "独立开发者 · ShrimpMarsh",
+            aboutLicense = "免费开源",
+            aboutRepository = "项目仓库",
+            aboutSupportTitle = "支持项目",
+            aboutSupportDesc = "如果这个应用对你有帮助，\n在 GitHub 上点个 Star",
+            aboutStarBtn = "去 GitHub 点 Star",
+            aboutClose = "关闭",
+            reminderDialogTitle = "复习提醒",
+            enableLabel = "开启提醒",
+            timeHour = "时",
+            timeMin = "分",
+            dialogCancel = "取消",
+            dialogSave = "保存",
+        )
     }
 }

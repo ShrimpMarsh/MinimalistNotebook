@@ -1,0 +1,358 @@
+{
+  "packName": "Starter 50",
+  "packDescription": "A warm-up pack of 50 carefully chosen words to help you explore Minimalist Notebook's review system. Each word comes with a full example sentence so you can experience all four question types right away — from multiple choice to spelling and fill-in-the-blank.",
+  "packVersion": 1,
+  "language": "en",
+  "words": [
+    {
+      "word": "serendipity",
+      "englishMeaning": "The occurrence of events by chance in a happy or beneficial way",
+      "chineseMeaning": "意外发现的好运\n机缘巧合",
+      "sentence": "Finding that little bookstore in the back alleys of Kyoto was pure serendipity.",
+      "note": ""
+    },
+    {
+      "word": "ephemeral",
+      "englishMeaning": "Lasting for a very short time",
+      "chineseMeaning": "短暂的\n转瞬即逝的",
+      "sentence": "The cherry blossoms are beautiful but ephemeral, falling within a week of their peak.",
+      "note": ""
+    },
+    {
+      "word": "resilient",
+      "englishMeaning": "Able to recover quickly from difficult conditions",
+      "chineseMeaning": "有韧性的\n能迅速恢复的",
+      "sentence": "Children are remarkably resilient — they can bounce back from setbacks faster than adults often do.",
+      "note": ""
+    },
+    {
+      "word": "ambiguous",
+      "englishMeaning": "Open to more than one interpretation\nnot having a clear meaning",
+      "chineseMeaning": "模棱两可的\n含混不清的",
+      "sentence": "His response was deliberately ambiguous, leaving everyone uncertain about his true intentions.",
+      "note": ""
+    },
+    {
+      "word": "meticulous",
+      "englishMeaning": "Showing great attention to detail\nvery careful and precise",
+      "chineseMeaning": "一丝不苟的\n极注重细节的",
+      "sentence": "The artisan spent hours on the carving, her meticulous nature evident in every stroke.",
+      "note": ""
+    },
+    {
+      "word": "pragmatic",
+      "englishMeaning": "Dealing with things sensibly and realistically",
+      "chineseMeaning": "务实的\n实用主义的",
+      "sentence": "We need a pragmatic approach rather than an idealistic one if we want to meet the deadline.",
+      "note": ""
+    },
+    {
+      "word": "nostalgia",
+      "englishMeaning": "A sentimental longing for the past",
+      "chineseMeaning": "怀旧\n对过去的眷恋",
+      "sentence": "The old photograph filled her with nostalgia for the summers she spent at her grandmother's house.",
+      "note": ""
+    },
+    {
+      "word": "pervasive",
+      "englishMeaning": "Spreading widely throughout an area or a group of people",
+      "chineseMeaning": "普遍的\n渗透各处的",
+      "sentence": "The influence of social media is so pervasive that it shapes how we form opinions.",
+      "note": ""
+    },
+    {
+      "word": "eloquent",
+      "englishMeaning": "Fluent or persuasive in speaking or writing",
+      "chineseMeaning": "雄辩的\n有口才的",
+      "sentence": "She delivered an eloquent speech that moved the entire audience to tears.",
+      "note": ""
+    },
+    {
+      "word": "tenacious",
+      "englishMeaning": "Tending to keep a firm hold of something\npersistent",
+      "chineseMeaning": "坚韧不拔的\n执着的",
+      "sentence": "The journalist was tenacious in her pursuit of the truth, refusing to give up despite the threats.",
+      "note": ""
+    },
+    {
+      "word": "whimsical",
+      "englishMeaning": "Playfully quaint or fanciful, especially in an appealing way",
+      "chineseMeaning": "异想天开的\n奇思妙想的",
+      "sentence": "The garden was filled with whimsical sculptures of animals playing musical instruments.",
+      "note": ""
+    },
+    {
+      "word": "conundrum",
+      "englishMeaning": "A confusing and difficult problem or question",
+      "chineseMeaning": "难题\n令人困惑的问题",
+      "sentence": "The question of how to balance economic growth with environmental protection remains a conundrum.",
+      "note": ""
+    },
+    {
+      "word": "candid",
+      "englishMeaning": "Truthful and straightforward\nfrank",
+      "chineseMeaning": "坦诚的\n直言不讳的",
+      "sentence": "I appreciated her candid feedback, even though some of it was hard to hear.",
+      "note": ""
+    },
+    {
+      "word": "diligent",
+      "englishMeaning": "Having or showing care in one's work or duties",
+      "chineseMeaning": "勤勉的\n勤奋的",
+      "sentence": "The diligent student reviewed every chapter twice before the final exam.",
+      "note": ""
+    },
+    {
+      "word": "empathy",
+      "englishMeaning": "The ability to understand and share the feelings of another",
+      "chineseMeaning": "共情\n同理心",
+      "sentence": "A good leader leads not just with strategy but with empathy for the people on the team.",
+      "note": ""
+    },
+    {
+      "word": "frugal",
+      "englishMeaning": "Sparing or economical with regard to money or food",
+      "chineseMeaning": "节俭的\n节省的",
+      "sentence": "Living a frugal lifestyle allowed him to retire at the age of forty-five.",
+      "note": ""
+    },
+    {
+      "word": "gratitude",
+      "englishMeaning": "The quality of being thankful\nreadiness to show appreciation",
+      "chineseMeaning": "感激\n感恩",
+      "sentence": "She expressed her gratitude to everyone who had supported her during the difficult times.",
+      "note": ""
+    },
+    {
+      "word": "hypothetical",
+      "englishMeaning": "Based on assumed or imagined situations rather than fact",
+      "chineseMeaning": "假设的\n假定的",
+      "sentence": "Let's consider a hypothetical scenario where the power grid goes down for a month.",
+      "note": ""
+    },
+    {
+      "word": "inevitable",
+      "englishMeaning": "Certain to happen\nunavoidable",
+      "chineseMeaning": "不可避免的\n必然发生的",
+      "sentence": "Change is inevitable — the only question is whether we adapt or get left behind.",
+      "note": ""
+    },
+    {
+      "word": "juxtapose",
+      "englishMeaning": "To place close together for contrasting effect",
+      "chineseMeaning": "并列对比\njuxtapose A with B",
+      "sentence": "The documentary juxtaposes scenes of luxury with footage of poverty to highlight inequality.",
+      "note": ""
+    },
+    {
+      "word": "keen",
+      "englishMeaning": "Eager or enthusiastic\nsharp or penetrating",
+      "chineseMeaning": "热切的\n敏锐的",
+      "sentence": "She has a keen eye for detail and noticed the typo immediately.",
+      "note": ""
+    },
+    {
+      "word": "lucid",
+      "englishMeaning": "Expressed clearly\neasy to understand",
+      "chineseMeaning": "清晰易懂的\n条理清楚的",
+      "sentence": "The professor's explanation was so lucid that even a beginner could follow it.",
+      "note": ""
+    },
+    {
+      "word": "mundane",
+      "englishMeaning": "Lacking interest or excitement\ndull",
+      "chineseMeaning": "平凡的\n乏味的",
+      "sentence": "She longed to escape the mundane routine of her nine-to-five job.",
+      "note": ""
+    },
+    {
+      "word": "novel",
+      "englishMeaning": "New and original\nnot like anything seen before",
+      "chineseMeaning": "新颖的\n独创的",
+      "sentence": "The engineer proposed a novel solution to the battery life problem.",
+      "note": ""
+    },
+    {
+      "word": "obscure",
+      "englishMeaning": "Not well known\ndifficult to understand",
+      "chineseMeaning": "鲜为人知的\n晦涩的",
+      "sentence": "He has a passion for collecting obscure jazz records from the 1950s.",
+      "note": ""
+    },
+    {
+      "word": "plausible",
+      "englishMeaning": "Seeming reasonable or probable\nconvincing",
+      "chineseMeaning": "貌似可信的\n似乎合理的",
+      "sentence": "His explanation sounded plausible, but something about it still bothered me.",
+      "note": ""
+    },
+    {
+      "word": "quintessential",
+      "englishMeaning": "Representing the most perfect or typical example of a quality or class",
+      "chineseMeaning": "典型的\n精髓的",
+      "sentence": "The croissant is the quintessential French pastry — light, buttery, and flaky.",
+      "note": ""
+    },
+    {
+      "word": "reticent",
+      "englishMeaning": "Not revealing one's thoughts or feelings readily",
+      "chineseMeaning": "沉默寡言的\n含蓄的",
+      "sentence": "He was reticent about his past, preferring to talk about the present instead.",
+      "note": ""
+    },
+    {
+      "word": "scrutiny",
+      "englishMeaning": "Close and critical observation or examination",
+      "chineseMeaning": "仔细审查\n严密监督",
+      "sentence": "Every aspect of the proposal was subjected to intense scrutiny before approval.",
+      "note": ""
+    },
+    {
+      "word": "tangible",
+      "englishMeaning": "Clear and definite\nreal enough to be touched or felt",
+      "chineseMeaning": "切实的\n可触摸的",
+      "sentence": "After months of planning, they finally saw tangible progress in the construction.",
+      "note": ""
+    },
+    {
+      "word": "ubiquitous",
+      "englishMeaning": "Present, appearing, or found everywhere",
+      "chineseMeaning": "无处不在的\n普遍存在的",
+      "sentence": "In the 21st century, smartphones have become ubiquitous across all age groups.",
+      "note": ""
+    },
+    {
+      "word": "versatile",
+      "englishMeaning": "Able to adapt or be adapted to many different functions or activities",
+      "chineseMeaning": "多才多艺的\n多功能的",
+      "sentence": "Olive oil is a versatile ingredient that can be used in cooking, dressing, and even baking.",
+      "note": ""
+    },
+    {
+      "word": "vulnerable",
+      "englishMeaning": "Susceptible to physical or emotional harm",
+      "chineseMeaning": "脆弱的\n易受伤害的",
+      "sentence": "After the accident, she felt vulnerable and depended on her friends for support.",
+      "note": ""
+    },
+    {
+      "word": "wary",
+      "englishMeaning": "Feeling or showing caution about possible dangers or problems",
+      "chineseMeaning": "谨慎的\n警惕的",
+      "sentence": "Investors are wary of putting money into a market that has been so unpredictable.",
+      "note": ""
+    },
+    {
+      "word": "yield",
+      "englishMeaning": "To produce or provide a result or gain",
+      "chineseMeaning": "产生（结果、收益）",
+      "sentence": "The investigation yielded important evidence that changed the course of the trial.",
+      "note": ""
+    },
+    {
+      "word": "zeal",
+      "englishMeaning": "Great energy or enthusiasm in pursuit of a cause or objective",
+      "chineseMeaning": "热情\n热忱",
+      "sentence": "Her zeal for environmental conservation inspired everyone in the community to take action.",
+      "note": ""
+    },
+    {
+      "word": "benevolent",
+      "englishMeaning": "Generous and kind\nwell-meaning",
+      "chineseMeaning": "仁慈的\n慈善的",
+      "sentence": "The benevolent donor funded scholarships for fifty students from low-income families.",
+      "note": ""
+    },
+    {
+      "word": "complacent",
+      "englishMeaning": "Showing smug or uncritical satisfaction with oneself or one's achievements",
+      "chineseMeaning": "自满的\n自鸣得意的",
+      "sentence": "After winning the championship, the team grew complacent and lost the next three games.",
+      "note": ""
+    },
+    {
+      "word": "deteriorate",
+      "englishMeaning": "To become progressively worse",
+      "chineseMeaning": "恶化\n变质",
+      "sentence": "The relationship between the two countries began to deteriorate after the trade dispute.",
+      "note": ""
+    },
+    {
+      "word": "elaborate",
+      "englishMeaning": "Involving many carefully arranged parts or details\ndetailed and complicated",
+      "chineseMeaning": "详尽的\n精心制作的",
+      "sentence": "The chef prepared an elaborate five-course meal for the special occasion.",
+      "note": ""
+    },
+    {
+      "word": "fluctuate",
+      "englishMeaning": "To rise and fall irregularly in number or amount",
+      "chineseMeaning": "波动\n起伏不定",
+      "sentence": "Gas prices tend to fluctuate depending on global oil supply and demand.",
+      "note": ""
+    },
+    {
+      "word": "genuine",
+      "englishMeaning": "Truly what something is said to be\nauthentic",
+      "chineseMeaning": "真正的\n真诚的",
+      "sentence": "Her apology seemed genuine — you could see the regret in her eyes.",
+      "note": ""
+    },
+    {
+      "word": "hamper",
+      "englishMeaning": "To hinder or impede the movement or progress of something",
+      "chineseMeaning": "阻碍\n妨碍",
+      "sentence": "Heavy snowfall hampered rescue efforts and delayed the arrival of supplies.",
+      "note": ""
+    },
+    {
+      "word": "intricate",
+      "englishMeaning": "Very complicated or detailed",
+      "chineseMeaning": "复杂精细的\n错综复杂的",
+      "sentence": "The intricate patterns on the carpet were handwoven by skilled artisans over several months.",
+      "note": ""
+    },
+    {
+      "word": "lament",
+      "englishMeaning": "To express passionate grief or regret about something",
+      "chineseMeaning": "哀悼\n痛惜\n悲叹",
+      "sentence": "Many people lament the loss of traditional bookstores in the digital age.",
+      "note": ""
+    },
+    {
+      "word": "mitigate",
+      "englishMeaning": "To make less severe, serious, or painful",
+      "chineseMeaning": "减轻\n缓解",
+      "sentence": "Planting more trees can help mitigate the effects of urban heat islands.",
+      "note": ""
+    },
+    {
+      "word": "negligible",
+      "englishMeaning": "So small or unimportant as to be not worth considering",
+      "chineseMeaning": "可忽略不计的\n微不足道的",
+      "sentence": "The difference in performance between the two models is negligible for everyday use.",
+      "note": ""
+    },
+    {
+      "word": "paradox",
+      "englishMeaning": "A statement that contradicts itself but may contain a truth",
+      "chineseMeaning": "悖论\n自相矛盾的说法",
+      "sentence": "It's a paradox that the more we connect online, the more isolated many of us feel.",
+      "note": ""
+    },
+    {
+      "word": "reluctant",
+      "englishMeaning": "Unwilling and hesitant\ndisinclined",
+      "chineseMeaning": "不情愿的\n勉强的",
+      "sentence": "She was reluctant to speak up because she didn't want to cause conflict.",
+      "note": ""
+    },
+    {
+      "word": "spontaneous",
+      "englishMeaning": "Performed or occurring as a result of a sudden impulse without premeditation",
+      "chineseMeaning": "自发的\n即兴的",
+      "sentence": "Their spontaneous road trip turned out to be the most memorable adventure of the summer.",
+      "note": ""
+    }
+  ]
+}

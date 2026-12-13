@@ -1,0 +1,708 @@
+{
+  "packName": "Phrasal Verbs Vol. 1",
+  "packDescription": "100 essential English phrasal verbs that appear constantly in everyday conversation, news, and informal writing. Each entry includes the phrasal verb itself and a clear definition, because the whole point of a phrasal verb is that the meaning is not obvious from the individual words. Master these and your English will sound infinitely more natural.",
+  "packVersion": 2,
+  "language": "en",
+  "words": [
+    {
+      "word": "break down",
+      "englishMeaning": "To stop functioning (machine)\nto lose control emotionally\nto divide into parts",
+      "chineseMeaning": "出故障\n崩溃\n分解",
+      "sentence": "The car broke down on the highway, and we had to wait three hours for a tow truck.",
+      "note": ""
+    },
+    {
+      "word": "bring up",
+      "englishMeaning": "To raise a child\nto introduce a topic into conversation",
+      "chineseMeaning": "抚养\n提起（话题）",
+      "sentence": "She was brought up by her grandparents in a small coastal town.",
+      "note": ""
+    },
+    {
+      "word": "call off",
+      "englishMeaning": "To cancel something that has been planned or arranged",
+      "chineseMeaning": "取消（已安排的事）",
+      "sentence": "They had to call off the wedding when they realised they were not ready.",
+      "note": ""
+    },
+    {
+      "word": "carry on",
+      "englishMeaning": "To continue doing something despite difficulties",
+      "chineseMeaning": "继续\n坚持",
+      "sentence": "Despite the noise outside, she carried on reading as if nothing had happened.",
+      "note": ""
+    },
+    {
+      "word": "come across",
+      "englishMeaning": "To find or meet unexpectedly\nto give an impression",
+      "chineseMeaning": "偶然遇到\n给人一种…印象",
+      "sentence": "I came across an old photograph of my parents when they were my age.",
+      "note": ""
+    },
+    {
+      "word": "cut down on",
+      "englishMeaning": "To reduce the amount or quantity of something",
+      "chineseMeaning": "减少\n削减",
+      "sentence": "The doctor advised him to cut down on sugar and processed foods.",
+      "note": ""
+    },
+    {
+      "word": "deal with",
+      "englishMeaning": "To take action to solve a problem or handle a situation",
+      "chineseMeaning": "处理\n应付",
+      "sentence": "She has a remarkable ability to deal with difficult customers calmly.",
+      "note": ""
+    },
+    {
+      "word": "end up",
+      "englishMeaning": "To eventually reach a particular state or place, often unexpectedly",
+      "chineseMeaning": "最终处于\n结果",
+      "sentence": "We got lost and ended up in a village that wasn't even on the map.",
+      "note": ""
+    },
+    {
+      "word": "figure out",
+      "englishMeaning": "To understand or solve something after thinking carefully",
+      "chineseMeaning": "弄清楚\n弄明白",
+      "sentence": "It took me a while to figure out how to assemble the bookshelf.",
+      "note": ""
+    },
+    {
+      "word": "get along",
+      "englishMeaning": "To have a friendly relationship with someone",
+      "chineseMeaning": "相处融洽",
+      "sentence": "Despite their different personalities, the two siblings get along surprisingly well.",
+      "note": ""
+    },
+    {
+      "word": "get over",
+      "englishMeaning": "To recover from something (illness, shock, a broken relationship)",
+      "chineseMeaning": "从…中恢复过来",
+      "sentence": "It took her months to get over the disappointment of not getting the job.",
+      "note": ""
+    },
+    {
+      "word": "give in",
+      "englishMeaning": "To yield or surrender to someone or something",
+      "chineseMeaning": "让步\n屈服",
+      "sentence": "After hours of begging, the parents finally gave in and bought the puppy.",
+      "note": ""
+    },
+    {
+      "word": "give up",
+      "englishMeaning": "To stop trying\nto abandon a habit or attempt",
+      "chineseMeaning": "放弃\n戒掉",
+      "sentence": "He decided to give up smoking after twenty years of the habit.",
+      "note": ""
+    },
+    {
+      "word": "go through",
+      "englishMeaning": "To experience or endure something difficult\nto examine carefully",
+      "chineseMeaning": "经历\n仔细检查",
+      "sentence": "She has been going through a tough time since losing her job.",
+      "note": ""
+    },
+    {
+      "word": "grow up",
+      "englishMeaning": "To gradually become an adult\nto mature",
+      "chineseMeaning": "长大\n成熟",
+      "sentence": "He grew up in a small town but moved to the capital city for university.",
+      "note": ""
+    },
+    {
+      "word": "hold on",
+      "englishMeaning": "To wait\nto grasp tightly\nto persevere",
+      "chineseMeaning": "等一下\n抓紧\n坚持住",
+      "sentence": "Hold on — I need to grab my coat before we go.",
+      "note": ""
+    },
+    {
+      "word": "keep up with",
+      "englishMeaning": "To move or progress at the same rate as someone or something",
+      "chineseMeaning": "跟上\n不落后于",
+      "sentence": "It's hard to keep up with all the new technology being released every year.",
+      "note": ""
+    },
+    {
+      "word": "look after",
+      "englishMeaning": "To take care of someone or something",
+      "chineseMeaning": "照顾\n照料",
+      "sentence": "She stayed home to look after her sick mother.",
+      "note": ""
+    },
+    {
+      "word": "look down on",
+      "englishMeaning": "To regard someone with a feeling of superiority or contempt",
+      "chineseMeaning": "看不起\n轻视",
+      "sentence": "He looks down on anyone who hasn't attended a prestigious university.",
+      "note": ""
+    },
+    {
+      "word": "look forward to",
+      "englishMeaning": "To feel happy and excited about something that is going to happen",
+      "chineseMeaning": "期待\n盼望",
+      "sentence": "I'm looking forward to meeting you in person after all these messages.",
+      "note": ""
+    },
+    {
+      "word": "make up",
+      "englishMeaning": "To invent a story or excuse\nto reconcile after a disagreement\nto put on cosmetics",
+      "chineseMeaning": "编造\n和好\n化妆",
+      "sentence": "The children made up a story about a dragon living in the garden shed.",
+      "note": ""
+    },
+    {
+      "word": "pass out",
+      "englishMeaning": "To lose consciousness\nto faint",
+      "chineseMeaning": "昏倒\n失去知觉",
+      "sentence": "The heat was so intense that several people in the queue passed out.",
+      "note": ""
+    },
+    {
+      "word": "pick up",
+      "englishMeaning": "To lift something\nto collect someone or something\nto learn informally",
+      "chineseMeaning": "拿起\n接（人）\n无意中学到",
+      "sentence": "She picked up a bit of Italian while travelling through Tuscany.",
+      "note": ""
+    },
+    {
+      "word": "point out",
+      "englishMeaning": "To make someone aware of something\nto mention something",
+      "chineseMeaning": "指出\n提醒",
+      "sentence": "The teacher pointed out several mistakes in the essay that the student had overlooked.",
+      "note": ""
+    },
+    {
+      "word": "put off",
+      "englishMeaning": "To postpone or delay\nto discourage someone from doing something",
+      "chineseMeaning": "推迟\n使失去兴趣",
+      "sentence": "Don't put off writing the report until the night before it's due.",
+      "note": ""
+    },
+    {
+      "word": "put up with",
+      "englishMeaning": "To tolerate or endure something annoying or unpleasant",
+      "chineseMeaning": "容忍\n忍受",
+      "sentence": "I don't know how she puts up with her noisy neighbours every single night.",
+      "note": ""
+    },
+    {
+      "word": "run out of",
+      "englishMeaning": "To exhaust the supply of something",
+      "chineseMeaning": "用完\n耗尽",
+      "sentence": "We ran out of petrol in the middle of nowhere and had to walk to the nearest station.",
+      "note": ""
+    },
+    {
+      "word": "show up",
+      "englishMeaning": "To arrive somewhere, especially a meeting or event",
+      "chineseMeaning": "出现\n露面",
+      "sentence": "Over a hundred people showed up for the community clean-up event.",
+      "note": ""
+    },
+    {
+      "word": "sort out",
+      "englishMeaning": "To resolve a problem or organize something that is in disorder",
+      "chineseMeaning": "解决\n整理好",
+      "sentence": "We need to sort out the logistics before the conference next month.",
+      "note": ""
+    },
+    {
+      "word": "take after",
+      "englishMeaning": "To resemble a family member in appearance or character",
+      "chineseMeaning": "像（长辈）\n学样",
+      "sentence": "She takes after her mother in both her looks and her gentle temperament.",
+      "note": ""
+    },
+    {
+      "word": "take off",
+      "englishMeaning": "To remove clothing\nto become airborne\nto become successful suddenly",
+      "chineseMeaning": "脱下\n起飞\n突然成功",
+      "sentence": "The plane took off right on schedule despite the rain.",
+      "note": ""
+    },
+    {
+      "word": "take over",
+      "englishMeaning": "To assume control or responsibility for something",
+      "chineseMeaning": "接管\n接手",
+      "sentence": "The new manager will take over the department at the beginning of next month.",
+      "note": ""
+    },
+    {
+      "word": "turn down",
+      "englishMeaning": "To reject an offer, proposal, or invitation\nto reduce the volume",
+      "chineseMeaning": "拒绝\n调低",
+      "sentence": "She turned down a lucrative job offer to stay close to her family.",
+      "note": ""
+    },
+    {
+      "word": "turn up",
+      "englishMeaning": "To arrive\nto increase the volume or intensity\nto be found after being lost",
+      "chineseMeaning": "出现\n调大\n被找到",
+      "sentence": "Don't worry about the missing keys — they'll turn up eventually.",
+      "note": ""
+    },
+    {
+      "word": "work out",
+      "englishMeaning": "To exercise\nto solve or find a solution\nto develop in a successful way",
+      "chineseMeaning": "锻炼\n解决\n顺利发展",
+      "sentence": "I hope everything works out between the two of them — they make a lovely couple.",
+      "note": ""
+    },
+    {
+      "word": "account for",
+      "englishMeaning": "To explain the reason for something\nto constitute a particular proportion",
+      "chineseMeaning": "说明原因\n占…比例",
+      "sentence": "Online sales account for nearly 40% of the company's total revenue.",
+      "note": ""
+    },
+    {
+      "word": "back up",
+      "englishMeaning": "To support someone or something\nto make a copy of data",
+      "chineseMeaning": "支持\n备份",
+      "sentence": "Make sure you back up your files before installing the system update.",
+      "note": ""
+    },
+    {
+      "word": "branch out",
+      "englishMeaning": "To expand or diversify into new areas of activity",
+      "chineseMeaning": "拓展（新领域）",
+      "sentence": "The company started as a bakery but has since branched out into cafés and catering.",
+      "note": ""
+    },
+    {
+      "word": "brush up on",
+      "englishMeaning": "To refresh or improve one's knowledge or skill in a particular area",
+      "chineseMeaning": "复习\n重拾（技能）",
+      "sentence": "I need to brush up on my Spanish before the trip to Mexico.",
+      "note": ""
+    },
+    {
+      "word": "catch up on",
+      "englishMeaning": "To do tasks that have been delayed or missed\nto learn the latest news",
+      "chineseMeaning": "赶上\n补做\n了解最新情况",
+      "sentence": "Let's have coffee this weekend and catch up on each other's lives.",
+      "note": ""
+    },
+    {
+      "word": "check out",
+      "englishMeaning": "To investigate or look at something interesting\nto leave a hotel",
+      "chineseMeaning": "查看\n结账离开",
+      "sentence": "You should check out that new bookshop on Elm Street — it's wonderful.",
+      "note": ""
+    },
+    {
+      "word": "chip in",
+      "englishMeaning": "To contribute money, help, or an opinion to a shared effort",
+      "chineseMeaning": "凑钱\n贡献意见\n帮忙",
+      "sentence": "We all chipped in to buy a farewell gift for our colleague.",
+      "note": ""
+    },
+    {
+      "word": "close down",
+      "englishMeaning": "To stop operating permanently\nto shut a business",
+      "chineseMeaning": "停业\n关闭",
+      "sentence": "The local cinema closed down after seventy years of operation.",
+      "note": ""
+    },
+    {
+      "word": "come about",
+      "englishMeaning": "To happen or occur, especially by chance",
+      "chineseMeaning": "发生\n（尤指偶然地）出现",
+      "sentence": "Can you explain how this situation came about?",
+      "note": ""
+    },
+    {
+      "word": "count on",
+      "englishMeaning": "To depend on someone or something with confidence",
+      "chineseMeaning": "依靠\n信赖",
+      "sentence": "You can always count on her to be there when you need help.",
+      "note": ""
+    },
+    {
+      "word": "dwell on",
+      "englishMeaning": "To think or talk about something at length, especially something unpleasant",
+      "chineseMeaning": "沉湎于\n老是想着",
+      "sentence": "There's no point dwelling on the past — what's done is done.",
+      "note": ""
+    },
+    {
+      "word": "face up to",
+      "englishMeaning": "To accept and deal with a difficult situation courageously",
+      "chineseMeaning": "勇敢面对（困境）",
+      "sentence": "Sooner or later, you'll have to face up to the consequences of your actions.",
+      "note": ""
+    },
+    {
+      "word": "fall for",
+      "englishMeaning": "To be deceived by something\nto begin to feel love for someone",
+      "chineseMeaning": "上当\n爱上",
+      "sentence": "He fell for the oldest trick in the book and lost his savings.",
+      "note": ""
+    },
+    {
+      "word": "fill in",
+      "englishMeaning": "To complete a form by writing required information\nto substitute temporarily",
+      "chineseMeaning": "填写（表格）\n临时代替",
+      "sentence": "Could you fill in for me at the meeting while I'm on leave?",
+      "note": ""
+    },
+    {
+      "word": "get away with",
+      "englishMeaning": "To escape punishment or negative consequences for doing something wrong",
+      "chineseMeaning": "逃脱惩罚\n做坏事不被发现",
+      "sentence": "He cheated on the test and thought he could get away with it.",
+      "note": ""
+    },
+    {
+      "word": "get by",
+      "englishMeaning": "To manage with difficulty to survive or do something with limited resources",
+      "chineseMeaning": "勉强度日\n对付过去",
+      "sentence": "She gets by on a modest pension, but there's little left for luxuries.",
+      "note": ""
+    },
+    {
+      "word": "go ahead",
+      "englishMeaning": "To proceed with a planned action after receiving permission or deciding to do so",
+      "chineseMeaning": "开始做\n继续进行",
+      "sentence": "The board gave the project the green light to go ahead.",
+      "note": ""
+    },
+    {
+      "word": "go on",
+      "englishMeaning": "To continue\nto happen\nto proceed",
+      "chineseMeaning": "继续\n发生\n进行",
+      "sentence": "Life goes on, even after the hardest of times.",
+      "note": ""
+    },
+    {
+      "word": "hand in",
+      "englishMeaning": "To submit something, especially homework or a resignation letter",
+      "chineseMeaning": "提交\n呈交",
+      "sentence": "She handed in her resignation after years of being overlooked for promotion.",
+      "note": ""
+    },
+    {
+      "word": "hang out",
+      "englishMeaning": "To spend time relaxing or socializing informally",
+      "chineseMeaning": "闲逛\n一起消磨时间",
+      "sentence": "We used to hang out at the park every afternoon after school.",
+      "note": ""
+    },
+    {
+      "word": "head off",
+      "englishMeaning": "To prevent something from happening\nto leave for a destination",
+      "chineseMeaning": "阻止\n前往",
+      "sentence": "They headed off potential criticism by publishing the report early.",
+      "note": ""
+    },
+    {
+      "word": "hit it off",
+      "englishMeaning": "To get along well with someone from the moment you meet",
+      "chineseMeaning": "一见如故\n合得来",
+      "sentence": "I wasn't sure they would get along, but they hit it off immediately.",
+      "note": ""
+    },
+    {
+      "word": "jot down",
+      "englishMeaning": "To write something quickly in a brief note",
+      "chineseMeaning": "快速记下\n草草写下",
+      "sentence": "I jotted down the important points from the lecture.",
+      "note": ""
+    },
+    {
+      "word": "kick off",
+      "englishMeaning": "To begin or start an event or process",
+      "chineseMeaning": "开始（活动、事件等）",
+      "sentence": "The festival kicks off with a parade through the city centre.",
+      "note": ""
+    },
+    {
+      "word": "knock out",
+      "englishMeaning": "To make someone unconscious\nto eliminate from a competition\nto impress",
+      "chineseMeaning": "打昏\n淘汰\n使人印象深刻",
+      "sentence": "The underdog team knocked out the defending champions in the first round.",
+      "note": ""
+    },
+    {
+      "word": "lay off",
+      "englishMeaning": "To stop employing someone due to a lack of work\nto stop doing something",
+      "chineseMeaning": "解雇\n别再做了",
+      "sentence": "The company had to lay off 200 workers due to falling demand.",
+      "note": ""
+    },
+    {
+      "word": "leave out",
+      "englishMeaning": "To omit or exclude someone or something",
+      "chineseMeaning": "遗漏\n排除在外",
+      "sentence": "She felt left out when her friends went to the party without her.",
+      "note": ""
+    },
+    {
+      "word": "let down",
+      "englishMeaning": "To disappoint someone by failing to meet their expectations",
+      "chineseMeaning": "让…失望",
+      "sentence": "He promised to help but let us down at the last minute.",
+      "note": ""
+    },
+    {
+      "word": "live up to",
+      "englishMeaning": "To meet the expectations or standards set by others or oneself",
+      "chineseMeaning": "符合（期望）\n不辜负",
+      "sentence": "The sequel was highly anticipated, but it didn't live up to the original film.",
+      "note": ""
+    },
+    {
+      "word": "look into",
+      "englishMeaning": "To investigate or examine something carefully",
+      "chineseMeaning": "调查\n研究",
+      "sentence": "The police are looking into the circumstances surrounding the incident.",
+      "note": ""
+    },
+    {
+      "word": "mess up",
+      "englishMeaning": "To make a mistake\nto cause something to go wrong\nto make untidy",
+      "chineseMeaning": "搞砸\n弄乱",
+      "sentence": "I really messed up the presentation — I forgot half of what I wanted to say.",
+      "note": ""
+    },
+    {
+      "word": "mix up",
+      "englishMeaning": "To confuse two things or people\nto prepare by mixing ingredients",
+      "chineseMeaning": "混淆\n弄混\n调配",
+      "sentence": "I always mix up the twins — they look so alike.",
+      "note": ""
+    },
+    {
+      "word": "note down",
+      "englishMeaning": "To write something so that you will remember it",
+      "chineseMeaning": "记下\n记录",
+      "sentence": "She noted down the appointment date in her calendar.",
+      "note": ""
+    },
+    {
+      "word": "open up",
+      "englishMeaning": "To share one's feelings or thoughts honestly\nto start or make accessible",
+      "chineseMeaning": "敞开心扉\n开放\n开辟",
+      "sentence": "It took months of trust-building before she felt comfortable opening up about her past.",
+      "note": ""
+    },
+    {
+      "word": "opt out",
+      "englishMeaning": "To choose not to participate in something",
+      "chineseMeaning": "选择退出\n决定不参加",
+      "sentence": "Employees can opt out of the pension scheme if they wish.",
+      "note": ""
+    },
+    {
+      "word": "own up",
+      "englishMeaning": "To confess or admit responsibility for something",
+      "chineseMeaning": "承认（错误）\n坦白",
+      "sentence": "Nobody owned up to breaking the vase, so everyone was punished.",
+      "note": ""
+    },
+    {
+      "word": "pay off",
+      "englishMeaning": "To finish paying a debt\nto yield positive results",
+      "chineseMeaning": "还清（债务）\n取得成功",
+      "sentence": "All those late nights studying finally paid off when she passed the exam with flying colours.",
+      "note": ""
+    },
+    {
+      "word": "phase in",
+      "englishMeaning": "To introduce something gradually in stages",
+      "chineseMeaning": "逐步引入\n分阶段实施",
+      "sentence": "The new tax policy will be phased in over the next three years.",
+      "note": ""
+    },
+    {
+      "word": "phase out",
+      "englishMeaning": "To discontinue something gradually",
+      "chineseMeaning": "逐步淘汰\n逐步停止使用",
+      "sentence": "The company is phasing out single-use plastic packaging.",
+      "note": ""
+    },
+    {
+      "word": "plug in",
+      "englishMeaning": "To connect a device to a power source or a system",
+      "chineseMeaning": "插入（电源）\n接入（系统）",
+      "sentence": "Just plug the printer in and it should start working automatically.",
+      "note": ""
+    },
+    {
+      "word": "pull off",
+      "englishMeaning": "To succeed in doing something difficult or unexpected",
+      "chineseMeaning": "成功完成（困难的事）",
+      "sentence": "Against all odds, they pulled off the biggest merger in the industry.",
+      "note": ""
+    },
+    {
+      "word": "push through",
+      "englishMeaning": "To force acceptance of something despite opposition\nto get through a crowd",
+      "chineseMeaning": "强行通过\n推动完成",
+      "sentence": "The government pushed the controversial bill through parliament late last night.",
+      "note": ""
+    },
+    {
+      "word": "rule out",
+      "englishMeaning": "To exclude something as a possibility\nto eliminate",
+      "chineseMeaning": "排除（可能性）",
+      "sentence": "The police have ruled out foul play in the investigation.",
+      "note": ""
+    },
+    {
+      "word": "save up",
+      "englishMeaning": "To accumulate money gradually over time for a specific purpose",
+      "chineseMeaning": "存钱\n储蓄",
+      "sentence": "They are saving up for a down payment on their first home.",
+      "note": ""
+    },
+    {
+      "word": "see off",
+      "englishMeaning": "To accompany someone leaving to say goodbye\nto defeat an opponent",
+      "chineseMeaning": "送行\n击败（对手）",
+      "sentence": "The whole family went to the airport to see her off.",
+      "note": ""
+    },
+    {
+      "word": "set off",
+      "englishMeaning": "To begin a journey\nto trigger or cause something to happen",
+      "chineseMeaning": "出发\n引发",
+      "sentence": "We set off at dawn to avoid the midday heat.",
+      "note": ""
+    },
+    {
+      "word": "settle down",
+      "englishMeaning": "To adopt a stable, regular lifestyle, often after marriage\nto become calm",
+      "chineseMeaning": "安定下来\n平静下来",
+      "sentence": "After years of travelling, he finally settled down in a seaside village.",
+      "note": ""
+    },
+    {
+      "word": "shut down",
+      "englishMeaning": "To close a business or system\nto stop operating permanently or temporarily",
+      "chineseMeaning": "关闭\n停止运转",
+      "sentence": "The factory was shut down after repeated safety violations.",
+      "note": ""
+    },
+    {
+      "word": "sign up",
+      "englishMeaning": "To enrol or register for something, such as a course or event",
+      "chineseMeaning": "报名\n注册",
+      "sentence": "She signed up for a photography course at the community centre.",
+      "note": ""
+    },
+    {
+      "word": "size up",
+      "englishMeaning": "To assess or evaluate a person or situation",
+      "chineseMeaning": "估量\n判断\n打量",
+      "sentence": "The boxer sized up his opponent before making the first move.",
+      "note": ""
+    },
+    {
+      "word": "slip up",
+      "englishMeaning": "To make a minor mistake or error",
+      "chineseMeaning": "犯错\n疏忽",
+      "sentence": "One small slip-up in the calculations and the entire project was delayed.",
+      "note": ""
+    },
+    {
+      "word": "stand by",
+      "englishMeaning": "To be ready to act\nto support someone\nto do nothing",
+      "chineseMeaning": "待命\n支持\n袖手旁观",
+      "sentence": "Her friends stood by her throughout the difficult divorce.",
+      "note": ""
+    },
+    {
+      "word": "step in",
+      "englishMeaning": "To intervene or become involved in a situation to help or stop something",
+      "chineseMeaning": "介入\n插手帮忙",
+      "sentence": "A neighbour stepped in to help when the elderly woman fell in her garden.",
+      "note": ""
+    },
+    {
+      "word": "stick out",
+      "englishMeaning": "To be noticeable or prominent\nto endure something difficult to the end",
+      "chineseMeaning": "显眼\n突出\n坚持到底",
+      "sentence": "Her bright red hair really sticks out in a crowd.",
+      "note": ""
+    },
+    {
+      "word": "stumble upon",
+      "englishMeaning": "To find or encounter something unexpectedly or by chance",
+      "chineseMeaning": "偶然发现\n碰巧遇到",
+      "sentence": "The archaeologist stumbled upon the ancient tomb while hiking in the hills.",
+      "note": ""
+    },
+    {
+      "word": "sum up",
+      "englishMeaning": "To summarize the main points of something",
+      "chineseMeaning": "总结\n概括",
+      "sentence": "In a few words, can you sum up the main argument of the book?",
+      "note": ""
+    },
+    {
+      "word": "tear down",
+      "englishMeaning": "To demolish or pull down a building or structure",
+      "chineseMeaning": "拆除\n拆毁",
+      "sentence": "The old cinema was torn down to make way for a shopping centre.",
+      "note": ""
+    },
+    {
+      "word": "think over",
+      "englishMeaning": "To consider something carefully before making a decision",
+      "chineseMeaning": "仔细考虑",
+      "sentence": "Give me a few days to think over your proposal before I respond.",
+      "note": ""
+    },
+    {
+      "word": "throw away",
+      "englishMeaning": "To discard something as useless or unwanted\nto waste an opportunity",
+      "chineseMeaning": "扔掉\n浪费（机会）",
+      "sentence": "Don't throw away this chance to study abroad — it may never come again.",
+      "note": ""
+    },
+    {
+      "word": "tie up",
+      "englishMeaning": "To fasten or secure\nto occupy someone so they cannot do other things",
+      "chineseMeaning": "捆扎\n占用（时间/精力）",
+      "sentence": "I'm tied up in meetings all afternoon, so I'll call you back in the evening.",
+      "note": ""
+    },
+    {
+      "word": "touch on",
+      "englishMeaning": "To briefly mention a topic without going into detail",
+      "chineseMeaning": "略谈及\n简单提到",
+      "sentence": "The lecture touched on several important issues but didn't explore any of them in depth.",
+      "note": ""
+    },
+    {
+      "word": "try on",
+      "englishMeaning": "To put on clothing to see if it fits or looks good",
+      "chineseMeaning": "试穿",
+      "sentence": "She tried on at least a dozen dresses before finding the perfect one.",
+      "note": ""
+    },
+    {
+      "word": "use up",
+      "englishMeaning": "To consume or exhaust the entire supply of something",
+      "chineseMeaning": "用完\n耗尽",
+      "sentence": "We've used up all the flour, so I'll need to buy more to bake the cake.",
+      "note": ""
+    },
+    {
+      "word": "watch out",
+      "englishMeaning": "To be careful or vigilant about potential danger or trouble",
+      "chineseMeaning": "当心\n提防",
+      "sentence": "Watch out for pickpockets when you're in the crowded tourist areas.",
+      "note": ""
+    },
+    {
+      "word": "wrap up",
+      "englishMeaning": "To cover something with paper or material\nto complete or finish something",
+      "chineseMeaning": "包裹\n结束\n完成",
+      "sentence": "Let's wrap up the meeting so everyone can get home before the rush hour.",
+      "note": ""
+    }
+  ]
+}

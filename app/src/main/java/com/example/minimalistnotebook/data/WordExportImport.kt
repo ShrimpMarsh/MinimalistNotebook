@@ -4,6 +4,21 @@ import com.example.minimalistnotebook.data.local.WordEntity
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
+import kotlin.math.min
+
+/**
+ * 导入时对 englishMeaning / chineseMeaning 做分隔符规范化：
+ * 词包 JSON 可能用换行、分号或中文分号分隔多条释义，
+ * App 内部统一用换行 \n 分隔。
+ */
+private fun normalizeMeaning(value: String): String {
+    if (value.isBlank()) return ""
+    // 按换行、英文分号、中文分号切分
+    return value.split(Regex("[\n;；]"))
+        .map { it.trim() }
+        .filter { it.isNotBlank() }
+        .joinToString("\n")
+}
 
 /**
  * 用于导入/导出的可序列化词条结构。
@@ -30,7 +45,9 @@ data class WordPackResult(
     val words: List<ExportWord>,
     val totalCount: Int,
     val duplicateCount: Int,
-    val invalidCount: Int
+    val invalidCount: Int,
+    val invalidDetails: List<String> = emptyList(),  // Phase 3.10: 具体错误描述
+    val duplicateWords: List<String> = emptyList()   // Phase 3.10: 已有的具体词
 )
 
 object WordExportImport {
@@ -60,6 +77,27 @@ object WordExportImport {
         }.toString(2)
     }
 
+    /** 导出为可分享的词包（不含 SM-2 进度数据，适合分享给其他用户） */
+    fun exportAsWordPack(words: List<WordEntity>, packName: String = "My Word Pack"): String {
+        val arr = JSONArray()
+        words.forEach { w ->
+            arr.put(JSONObject().apply {
+                put("word", w.word)
+                put("englishMeaning", w.englishMeaning)
+                put("chineseMeaning", w.chineseMeaning)
+                put("sentence", w.sentence)
+                put("note", w.note)
+            })
+        }
+        return JSONObject().apply {
+            put("packName", packName)
+            put("packDescription", "Exported from Minimalist Notebook")
+            put("packVersion", 1)
+            put("language", "en")
+            put("words", arr)
+        }.toString(2)
+    }
+
     // ====================== 导入（备份恢复） ======================
 
     data class ImportResult(
@@ -82,8 +120,8 @@ object WordExportImport {
                 if (word.isBlank()) { invalid++; continue }
                 val ew = ExportWord(
                     word = word,
-                    englishMeaning = obj.optString("englishMeaning", ""),
-                    chineseMeaning = obj.optString("chineseMeaning", ""),
+                    englishMeaning = normalizeMeaning(obj.optString("englishMeaning", "")),
+                    chineseMeaning = normalizeMeaning(obj.optString("chineseMeaning", "")),
                     sentence = obj.optString("sentence", ""),
                     note = obj.optString("note", ""),
                     level = obj.optInt("level", 0),
@@ -122,11 +160,30 @@ object WordExportImport {
             val seen = mutableSetOf<String>()
             val wordList = mutableListOf<ExportWord>()
             var invalidCount = 0
+            val invalidDetails = mutableListOf<String>()   // Phase 3.10
 
             for (i in 0 until arr.length()) {
-                val obj = arr.optJSONObject(i) ?: run { invalidCount++; continue }
+                val idx = i + 1  // 1-based for user display
+                val obj = arr.optJSONObject(i)
+                if (obj == null) {
+                    invalidCount++
+                    invalidDetails.add("#$idx: not a valid object (skipped)")
+                    continue
+                }
                 val word = obj.optString("word", "").trim()
-                if (word.isBlank()) { invalidCount++; continue }
+                if (word.isBlank()) {
+                    invalidCount++
+                    invalidDetails.add("#$idx: missing or empty \"word\" field (skipped)")
+                    continue
+                }
+                // Check for missing essential meaning fields
+                val eng = obj.optString("englishMeaning", "").trim()
+                val chn = obj.optString("chineseMeaning", "").trim()
+                if (eng.isBlank() && chn.isBlank()) {
+                    invalidCount++
+                    invalidDetails.add("#$idx: \"$word\" has neither englishMeaning nor chineseMeaning (will import blank)")
+                    // Still add — it's a soft warning, not a skip
+                }
                 val key = word.lowercase()
                 if (key in seen) {
                     wordList.removeAll { it.word.lowercase() == key }
@@ -136,25 +193,28 @@ object WordExportImport {
                 val hasSm2Fields = obj.has("level") || obj.has("easinessFactor")
                 val ew = ExportWord(
                     word = word,
-                    englishMeaning = obj.optString("englishMeaning", ""),
-                    chineseMeaning = obj.optString("chineseMeaning", ""),
+                    englishMeaning = normalizeMeaning(if (eng.isBlank()) obj.optString("englishMeaning", "") else eng),
+                    chineseMeaning = normalizeMeaning(if (chn.isBlank()) obj.optString("chineseMeaning", "") else chn),
                     sentence = obj.optString("sentence", ""),
                     note = obj.optString("note", ""),
-                    level = if (hasSm2Fields) obj.optInt("level", 0) else 0,
-                    nextReviewTime = if (hasSm2Fields) obj.optLong("nextReviewTime", 0L) else 0L,
+                    level = obj.optInt("level", 0),
+                    nextReviewTime = obj.optLong("nextReviewTime", 0L),
                     easinessFactor = if (hasSm2Fields) obj.optDouble("easinessFactor", 2.5) else 2.5,
                     repetition = if (hasSm2Fields) obj.optInt("repetition", 0) else 0
                 )
                 wordList.add(ew)
             }
 
-            val dupCount = wordList.count { it.word.lowercase() in existingWords }
+            val dupWords = wordList.filter { it.word.lowercase() in existingWords }.map { it.word }
+            val dupCount = dupWords.size
             WordPackResult(
                 packName = packName,
                 words = wordList,
                 totalCount = wordList.size,
                 duplicateCount = dupCount,
-                invalidCount = invalidCount
+                duplicateWords = dupWords,
+                invalidCount = invalidCount,
+                invalidDetails = invalidDetails
             )
         } catch (_: Exception) {
             null
@@ -177,6 +237,65 @@ object WordExportImport {
             nextReviewTime = ew.nextReviewTime,
             easinessFactor = ew.easinessFactor,
             repetition = ew.repetition
+        )
+    }
+
+    // ====================== TXT 导入 (Phase 4.7) ======================
+
+    /**
+     * 解析纯文本导入文件，每行格式：
+     *   word | englishMeaning | chineseMeaning | sentence
+     * 或者：
+     *   word [tab] englishMeaning [tab] chineseMeaning
+     * 或者（仅单个词没有释义时 fallback）：
+     *   word
+     *
+     * 分隔符优先级： ||| > | > \t
+     * 以 # 或 // 开头的行被当作注释忽略。
+     */
+    fun parseTxtImport(text: String): ImportResult {
+        val lines = text.lines().map { it.trim() }.filter { it.isNotBlank() && !it.startsWith("#") && !it.startsWith("//") }
+        val existingMap = mutableMapOf<String, ExportWord>()
+        var invalid = 0
+
+        lines.forEachIndexed { idx, line ->
+            val row = idx + 1
+            // Split by delimiter: ||| > | > tab
+            val actualParts = if (line.contains("|||")) {
+                line.split("|||", limit = 4).map { it.trim() }
+            } else if (line.contains("|")) {
+                line.split("|").map { it.trim() }
+            } else if (line.contains("\t")) {
+                line.split("\t", limit = 4).map { it.trim() }
+            } else {
+                listOf(line)
+            }
+            val word = actualParts[0].trim()
+            if (word.isBlank()) {
+                invalid++
+                return@forEachIndexed
+            }
+            val eng = if (actualParts.size > 1) actualParts[1] else ""
+            val chn = if (actualParts.size > 2) actualParts[2] else ""
+            val sentence = if (actualParts.size > 3) actualParts[3] else ""
+
+            existingMap[word.lowercase()] = ExportWord(
+                word = word,
+                englishMeaning = normalizeMeaning(eng),
+                chineseMeaning = normalizeMeaning(chn),
+                sentence = sentence,
+                note = "",
+                level = 0,
+                nextReviewTime = 0L,
+                easinessFactor = 2.5,
+                repetition = 0
+            )
+        }
+
+        return ImportResult(
+            toInsert = existingMap.values.toList(),
+            duplicates = 0,
+            invalid = invalid
         )
     }
 }

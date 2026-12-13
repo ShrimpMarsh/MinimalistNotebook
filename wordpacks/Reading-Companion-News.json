@@ -1,0 +1,708 @@
+{
+  "packName": "Reading Companion: News",
+  "packDescription": "100 words frequently found in English news articles — from politics and economics to technology and world events. Ideal for learners who read BBC, The Guardian, The Economist, or Reuters. Master these and you will navigate news articles with far less dictionary-dipping.",
+  "packVersion": 2,
+  "language": "en",
+  "words": [
+    {
+      "word": "allegation",
+      "englishMeaning": "A claim or assertion that someone has done something illegal or wrong, typically without proof yet",
+      "chineseMeaning": "指控\n断言（尚未证实的）",
+      "sentence": "The senator denied the allegations of corruption during the press conference.",
+      "note": ""
+    },
+    {
+      "word": "bipartisan",
+      "englishMeaning": "Involving the agreement or cooperation of two political parties that usually oppose each other",
+      "chineseMeaning": "两党合作的\n跨党派的",
+      "sentence": "The climate bill passed with rare bipartisan support in a deeply divided congress.",
+      "note": ""
+    },
+    {
+      "word": "backlash",
+      "englishMeaning": "A strong negative reaction by a large number of people to a recent event or policy",
+      "chineseMeaning": "强烈反对\n抵制反应",
+      "sentence": "The company faced a public backlash after the data breach was revealed.",
+      "note": ""
+    },
+    {
+      "word": "controversy",
+      "englishMeaning": "A prolonged public disagreement or heated discussion",
+      "chineseMeaning": "争议\n争论",
+      "sentence": "The appointment of the new minister sparked controversy across the political spectrum.",
+      "note": ""
+    },
+    {
+      "word": "culminate",
+      "englishMeaning": "To reach a climax or point of highest development",
+      "chineseMeaning": "达到顶点\n最终导致",
+      "sentence": "Months of negotiations culminated in a landmark peace agreement.",
+      "note": ""
+    },
+    {
+      "word": "deterrent",
+      "englishMeaning": "A thing that discourages or prevents someone from doing something",
+      "chineseMeaning": "威慑因素\n遏制物",
+      "sentence": "The new security measures act as a deterrent against potential cyberattacks.",
+      "note": ""
+    },
+    {
+      "word": "diplomatic",
+      "englishMeaning": "Relating to diplomacy\nhaving or showing an ability to deal with people sensitively",
+      "chineseMeaning": "外交的\n老练圆滑的",
+      "sentence": "The ambassador took a diplomatic approach to ease tensions between the two nations.",
+      "note": ""
+    },
+    {
+      "word": "dispute",
+      "englishMeaning": "A disagreement or argument, often a prolonged one",
+      "chineseMeaning": "争端\n纠纷",
+      "sentence": "The labour dispute between the union and management has entered its third week.",
+      "note": ""
+    },
+    {
+      "word": "emerging",
+      "englishMeaning": "Newly formed or developed\nstarting to become known or important",
+      "chineseMeaning": "新兴的\n新出现的",
+      "sentence": "Investors are turning their attention to emerging markets in Southeast Asia.",
+      "note": ""
+    },
+    {
+      "word": "endorse",
+      "englishMeaning": "To declare public approval or support of something or someone",
+      "chineseMeaning": "公开支持\n认可\n背书",
+      "sentence": "The newspaper editorially endorsed the mayoral candidate just before the election.",
+      "note": ""
+    },
+    {
+      "word": "escalate",
+      "englishMeaning": "To increase rapidly in intensity or extent",
+      "chineseMeaning": "升级\n加剧",
+      "sentence": "The border conflict escalated into a full-scale military confrontation.",
+      "note": ""
+    },
+    {
+      "word": "fiscal",
+      "englishMeaning": "Relating to government revenue, especially taxes and spending",
+      "chineseMeaning": "财政的\n国库的",
+      "sentence": "The government announced new fiscal measures to curb inflation.",
+      "note": ""
+    },
+    {
+      "word": "forecast",
+      "englishMeaning": "A prediction or estimate of future events, especially regarding weather or economic conditions",
+      "chineseMeaning": "预测\n预报",
+      "sentence": "The economic forecast for the next quarter looks cautiously optimistic.",
+      "note": ""
+    },
+    {
+      "word": "foster",
+      "englishMeaning": "To encourage or promote the development of something",
+      "chineseMeaning": "促进\n培养\n助长",
+      "sentence": "The program aims to foster innovation among young entrepreneurs.",
+      "note": ""
+    },
+    {
+      "word": "friction",
+      "englishMeaning": "Conflict or disagreement between people or groups",
+      "chineseMeaning": "摩擦\n冲突",
+      "sentence": "There has been growing friction between the two departments over budget allocation.",
+      "note": ""
+    },
+    {
+      "word": "groundbreaking",
+      "englishMeaning": "Innovative\nintroducing new ideas or methods",
+      "chineseMeaning": "开创性的\n突破性的",
+      "sentence": "The groundbreaking research could change how we treat neurodegenerative diseases.",
+      "note": ""
+    },
+    {
+      "word": "hardship",
+      "englishMeaning": "Severe suffering or difficulty",
+      "chineseMeaning": "困苦\n艰难",
+      "sentence": "The prolonged drought caused widespread hardship among farming communities.",
+      "note": ""
+    },
+    {
+      "word": "impose",
+      "englishMeaning": "To force something unwelcome to be accepted or done",
+      "chineseMeaning": "强制实行\n强加（于）",
+      "sentence": "The government decided to impose additional tariffs on imported steel.",
+      "note": ""
+    },
+    {
+      "word": "inaugurate",
+      "englishMeaning": "To formally begin or introduce a new system, policy, or period",
+      "chineseMeaning": "开创\n为…举行就职典礼",
+      "sentence": "The president was inaugurated in a ceremony attended by world leaders.",
+      "note": ""
+    },
+    {
+      "word": "inflation",
+      "englishMeaning": "A general increase in prices and fall in the purchasing value of money",
+      "chineseMeaning": "通货膨胀",
+      "sentence": "Rising inflation has pushed up the cost of everyday essentials across the country.",
+      "note": ""
+    },
+    {
+      "word": "infrastructure",
+      "englishMeaning": "The basic physical systems and structures needed for a society or enterprise to function",
+      "chineseMeaning": "基础设施",
+      "sentence": "The government pledged billions to upgrade the country's aging infrastructure.",
+      "note": ""
+    },
+    {
+      "word": "instability",
+      "englishMeaning": "A tendency to change unpredictably\nlack of stability",
+      "chineseMeaning": "不稳定性\n动荡",
+      "sentence": "Political instability in the region has discouraged foreign investment.",
+      "note": ""
+    },
+    {
+      "word": "interim",
+      "englishMeaning": "In or for the intervening period\ntemporary or provisional",
+      "chineseMeaning": "临时的\n过渡期间的",
+      "sentence": "An interim CEO was appointed while the board searched for a permanent replacement.",
+      "note": ""
+    },
+    {
+      "word": "intervene",
+      "englishMeaning": "To come between disputing parties\nto become involved in a situation to change its outcome",
+      "chineseMeaning": "干预\n介入",
+      "sentence": "The central bank intervened to stabilize the falling currency.",
+      "note": ""
+    },
+    {
+      "word": "landmark",
+      "englishMeaning": "An important stage or turning point in the development of something",
+      "chineseMeaning": "里程碑\n标志性事件",
+      "sentence": "The Supreme Court ruling was a landmark decision for digital privacy rights.",
+      "note": ""
+    },
+    {
+      "word": "legislative",
+      "englishMeaning": "Having the power to make laws\nrelating to the process of making laws",
+      "chineseMeaning": "立法的\n立法机构的",
+      "sentence": "The legislative body voted overwhelmingly in favour of the new healthcare bill.",
+      "note": ""
+    },
+    {
+      "word": "levy",
+      "englishMeaning": "To impose a tax, fee, or fine",
+      "chineseMeaning": "征收（税款、费用）",
+      "sentence": "The city council voted to levy an additional tax on short-term rental properties.",
+      "note": ""
+    },
+    {
+      "word": "mandate",
+      "englishMeaning": "An official order or commission to do something\nthe authority given by voters to a government",
+      "chineseMeaning": "授权\n命令",
+      "sentence": "The newly elected government has a clear mandate to reform the education system.",
+      "note": ""
+    },
+    {
+      "word": "marginal",
+      "englishMeaning": "Relatively small and not significant\nrelating to the edge of a group or situation",
+      "chineseMeaning": "微小的\n边缘的",
+      "sentence": "The proposed changes would have only a marginal impact on overall costs.",
+      "note": ""
+    },
+    {
+      "word": "monopoly",
+      "englishMeaning": "The exclusive possession or control of the supply of a commodity or service",
+      "chineseMeaning": "垄断\n独占",
+      "sentence": "The company was accused of maintaining an illegal monopoly in the search engine market.",
+      "note": ""
+    },
+    {
+      "word": "nonpartisan",
+      "englishMeaning": "Not biased or affiliated with any political party or group",
+      "chineseMeaning": "无党派的\n中立的",
+      "sentence": "The nonpartisan research institute provides fact-based analysis for policymakers.",
+      "note": ""
+    },
+    {
+      "word": "outbreak",
+      "englishMeaning": "The sudden occurrence of something unwelcome, such as disease or violence",
+      "chineseMeaning": "爆发（疾病、冲突等）",
+      "sentence": "Health officials are working to contain the outbreak of the new virus strain.",
+      "note": ""
+    },
+    {
+      "word": "oversight",
+      "englishMeaning": "The action of overseeing something\nor an unintentional mistake",
+      "chineseMeaning": "监督\n疏忽",
+      "sentence": "The regulatory oversight of financial institutions has been strengthened since the crisis.",
+      "note": ""
+    },
+    {
+      "word": "petition",
+      "englishMeaning": "A formal written request signed by many people asking an authority to take action",
+      "chineseMeaning": "请愿\n请愿书",
+      "sentence": "Over a million citizens signed the petition calling for stricter environmental regulations.",
+      "note": ""
+    },
+    {
+      "word": "pledge",
+      "englishMeaning": "A solemn promise or undertaking",
+      "chineseMeaning": "保证\n承诺",
+      "sentence": "The company pledged to achieve carbon neutrality by the year 2035.",
+      "note": ""
+    },
+    {
+      "word": "polarize",
+      "englishMeaning": "To cause to divide into sharply contrasting groups or sets of opinions",
+      "chineseMeaning": "使两极分化",
+      "sentence": "The controversial policy has polarized public opinion across the nation.",
+      "note": ""
+    },
+    {
+      "word": "precedent",
+      "englishMeaning": "An earlier event or action regarded as an example to be followed in similar circumstances",
+      "chineseMeaning": "先例\n前例",
+      "sentence": "This court ruling sets a dangerous precedent for future freedom-of-speech cases.",
+      "note": ""
+    },
+    {
+      "word": "provoke",
+      "englishMeaning": "To stimulate or give rise to a reaction, typically a strong or unwelcome one",
+      "chineseMeaning": "激起\n引发",
+      "sentence": "The politician's remarks provoked outrage among civil rights groups.",
+      "note": ""
+    },
+    {
+      "word": "ratify",
+      "englishMeaning": "To sign or give formal consent to a treaty, contract, or agreement, making it officially valid",
+      "chineseMeaning": "批准\n正式签署",
+      "sentence": "All 27 member states must ratify the treaty before it takes effect.",
+      "note": ""
+    },
+    {
+      "word": "rebound",
+      "englishMeaning": "To recover in value, amount, or strength after a decrease",
+      "chineseMeaning": "反弹\n回升",
+      "sentence": "The stock market rebounded sharply after two days of heavy losses.",
+      "note": ""
+    },
+    {
+      "word": "recession",
+      "englishMeaning": "A period of temporary economic decline during which trade and industrial activity are reduced",
+      "chineseMeaning": "经济衰退",
+      "sentence": "The country slipped into a recession after three consecutive quarters of negative growth.",
+      "note": ""
+    },
+    {
+      "word": "refugee",
+      "englishMeaning": "A person forced to leave their country to escape war, persecution, or natural disaster",
+      "chineseMeaning": "难民\n流亡者",
+      "sentence": "The border camps are struggling to accommodate the influx of refugees.",
+      "note": ""
+    },
+    {
+      "word": "regulate",
+      "englishMeaning": "To control or direct something according to rules, laws, or principles",
+      "chineseMeaning": "管制\n调节",
+      "sentence": "The agency was established to regulate the safety of food and drugs.",
+      "note": ""
+    },
+    {
+      "word": "repeal",
+      "englishMeaning": "To revoke or annul a law or act of parliament",
+      "chineseMeaning": "废除（法律）",
+      "sentence": "Activists are campaigning to repeal the outdated legislation.",
+      "note": ""
+    },
+    {
+      "word": "resignation",
+      "englishMeaning": "The act of giving up a job or position\nor passive acceptance of something undesirable",
+      "chineseMeaning": "辞职\n顺从",
+      "sentence": "The CEO announced his resignation following the accounting scandal.",
+      "note": ""
+    },
+    {
+      "word": "resolution",
+      "englishMeaning": "A firm decision to do or not to do something\nor a formal statement of decision by a meeting",
+      "chineseMeaning": "决心\n决议",
+      "sentence": "The UN Security Council passed a resolution calling for an immediate ceasefire.",
+      "note": ""
+    },
+    {
+      "word": "sanction",
+      "englishMeaning": "A threatened penalty for disobeying a law or rule\nor official permission",
+      "chineseMeaning": "制裁\n批准",
+      "sentence": "The international community imposed economic sanctions on the regime.",
+      "note": ""
+    },
+    {
+      "word": "scrutinize",
+      "englishMeaning": "To examine or inspect closely and thoroughly",
+      "chineseMeaning": "仔细审查\n细致检查",
+      "sentence": "Auditors scrutinized every line of the company's financial statements.",
+      "note": ""
+    },
+    {
+      "word": "sector",
+      "englishMeaning": "A distinct part or branch of a nation's economy or society",
+      "chineseMeaning": "部门\n领域",
+      "sentence": "The technology sector continues to drive job growth in the region.",
+      "note": ""
+    },
+    {
+      "word": "skepticism",
+      "englishMeaning": "A doubtful or questioning attitude\nnot easily convinced",
+      "chineseMeaning": "怀疑态度\n质疑精神",
+      "sentence": "The new policy was met with widespread skepticism from industry experts.",
+      "note": ""
+    },
+    {
+      "word": "sovereignty",
+      "englishMeaning": "The supreme authority of a state to govern itself or another state",
+      "chineseMeaning": "主权\n自主权",
+      "sentence": "The dispute centred on questions of territorial sovereignty.",
+      "note": ""
+    },
+    {
+      "word": "spur",
+      "englishMeaning": "To give an incentive or encouragement to do something\nto stimulate",
+      "chineseMeaning": "刺激\n鞭策\n促进",
+      "sentence": "The tax cuts are intended to spur economic growth and consumer spending.",
+      "note": ""
+    },
+    {
+      "word": "stakeholder",
+      "englishMeaning": "A person or group with an interest or concern in an organization or decision",
+      "chineseMeaning": "利益相关者\n股东",
+      "sentence": "The project manager consulted all stakeholders before finalizing the timeline.",
+      "note": ""
+    },
+    {
+      "word": "stance",
+      "englishMeaning": "A person's or organization's attitude or standpoint on an issue",
+      "chineseMeaning": "立场\n态度",
+      "sentence": "The party has taken a firm stance against tax increases.",
+      "note": ""
+    },
+    {
+      "word": "stimulus",
+      "englishMeaning": "Something that encourages activity or development\nan economic boost measure",
+      "chineseMeaning": "刺激（物）\n激励",
+      "sentence": "The government announced a massive stimulus package to revive the economy.",
+      "note": ""
+    },
+    {
+      "word": "subsidy",
+      "englishMeaning": "A sum of money granted by the state to help keep prices low or support an industry",
+      "chineseMeaning": "补贴\n补助金",
+      "sentence": "Farmers rely on government subsidies to survive years of poor harvests.",
+      "note": ""
+    },
+    {
+      "word": "summit",
+      "englishMeaning": "A meeting of heads of government or state\nthe highest point of a hill or mountain",
+      "chineseMeaning": "峰会\n顶点",
+      "sentence": "World leaders gathered at the climate summit to negotiate new emission targets.",
+      "note": ""
+    },
+    {
+      "word": "surge",
+      "englishMeaning": "A sudden powerful forward or upward movement",
+      "chineseMeaning": "急剧上升\n激增",
+      "sentence": "There has been a surge in online shopping since the beginning of the pandemic.",
+      "note": ""
+    },
+    {
+      "word": "tackle",
+      "englishMeaning": "To make determined efforts to deal with a difficult problem or task",
+      "chineseMeaning": "应对\n处理（难题）",
+      "sentence": "The new policy aims to tackle the root causes of homelessness.",
+      "note": ""
+    },
+    {
+      "word": "tariff",
+      "englishMeaning": "A tax or duty to be paid on a particular class of imports or exports",
+      "chineseMeaning": "关税",
+      "sentence": "The trade war escalated as both sides imposed retaliatory tariffs.",
+      "note": ""
+    },
+    {
+      "word": "tense",
+      "englishMeaning": "Nervous or strained\ncausing anxiety and tightness",
+      "chineseMeaning": "紧张的\n局势紧张的",
+      "sentence": "Relations between the two countries remain tense after the border clash.",
+      "note": ""
+    },
+    {
+      "word": "testimony",
+      "englishMeaning": "A formal written or spoken statement given in a court of law\nevidence or proof",
+      "chineseMeaning": "证词\n证明",
+      "sentence": "The witness's testimony provided crucial evidence for the prosecution.",
+      "note": ""
+    },
+    {
+      "word": "threshold",
+      "englishMeaning": "The level or point at which something begins or changes",
+      "chineseMeaning": "门槛\n起点\n临界点",
+      "sentence": "Once the temperature crosses a certain threshold, the system shuts down automatically.",
+      "note": ""
+    },
+    {
+      "word": "trade-off",
+      "englishMeaning": "A balance achieved between two desirable but incompatible features\na compromise",
+      "chineseMeaning": "权衡\n取舍",
+      "sentence": "There is often a trade-off between economic growth and environmental protection.",
+      "note": ""
+    },
+    {
+      "word": "transparency",
+      "englishMeaning": "The quality of being open and honest\nthe condition of being easy to see through",
+      "chineseMeaning": "透明度\n公开性",
+      "sentence": "The public is demanding greater transparency in government decision-making.",
+      "note": ""
+    },
+    {
+      "word": "trigger",
+      "englishMeaning": "To cause something to start or happen suddenly",
+      "chineseMeaning": "触发\n引发",
+      "sentence": "The economic downturn triggered a wave of layoffs across the manufacturing sector.",
+      "note": ""
+    },
+    {
+      "word": "turmoil",
+      "englishMeaning": "A state of great disturbance, confusion, or uncertainty",
+      "chineseMeaning": "混乱\n动荡",
+      "sentence": "The country has been in political turmoil since the disputed election.",
+      "note": ""
+    },
+    {
+      "word": "undermine",
+      "englishMeaning": "To weaken or damage gradually or insidiously",
+      "chineseMeaning": "逐渐削弱\n暗中破坏",
+      "sentence": "The constant criticism from the media undermined public confidence in the institution.",
+      "note": ""
+    },
+    {
+      "word": "uphold",
+      "englishMeaning": "To maintain or affirm something, especially a principle or law\nto support",
+      "chineseMeaning": "维护\n支持\n维持（原则、判决）",
+      "sentence": "The court upheld the lower court's decision in a unanimous ruling.",
+      "note": ""
+    },
+    {
+      "word": "uprising",
+      "englishMeaning": "An act of resistance or rebellion against an established authority",
+      "chineseMeaning": "起义\n暴动",
+      "sentence": "The uprising began as a peaceful protest but later turned violent.",
+      "note": ""
+    },
+    {
+      "word": "viable",
+      "englishMeaning": "Capable of working successfully\nfeasible",
+      "chineseMeaning": "可行的\n可实施的",
+      "sentence": "Solar power is becoming an increasingly viable alternative to fossil fuels.",
+      "note": ""
+    },
+    {
+      "word": "violation",
+      "englishMeaning": "The act of breaking or failing to comply with a rule, law, or agreement",
+      "chineseMeaning": "违反\n侵犯",
+      "sentence": "The company was fined for violations of environmental safety regulations.",
+      "note": ""
+    },
+    {
+      "word": "volatile",
+      "englishMeaning": "Liable to change rapidly and unpredictably, especially for the worse",
+      "chineseMeaning": "不稳定的\n易变的\n易挥发的",
+      "sentence": "The stock market has been extremely volatile in recent weeks.",
+      "note": ""
+    },
+    {
+      "word": "vow",
+      "englishMeaning": "A solemn promise or pledge to do something",
+      "chineseMeaning": "发誓\n誓言",
+      "sentence": "The newly elected mayor vowed to reduce crime rates within the first year.",
+      "note": ""
+    },
+    {
+      "word": "warrant",
+      "englishMeaning": "A document issued by a legal authority authorizing something\nor to justify something",
+      "chineseMeaning": "授权令\n保证\n证明…正当",
+      "sentence": "The police obtained a warrant to search the suspect's property.",
+      "note": ""
+    },
+    {
+      "word": "withhold",
+      "englishMeaning": "To refuse to give or grant something\nto hold back",
+      "chineseMeaning": "拒绝给予\n扣留",
+      "sentence": "The government threatened to withhold funding from schools that failed to meet the standards.",
+      "note": ""
+    },
+    {
+      "word": "adversary",
+      "englishMeaning": "An opponent or enemy in a conflict, contest, or dispute",
+      "chineseMeaning": "对手\n敌手",
+      "sentence": "In the debate, she treated her adversary with respect while firmly challenging his arguments.",
+      "note": ""
+    },
+    {
+      "word": "coalition",
+      "englishMeaning": "A temporary alliance of distinct parties, persons, or states for joint action",
+      "chineseMeaning": "联盟\n联合政府",
+      "sentence": "The two opposition parties formed a coalition to challenge the ruling party.",
+      "note": ""
+    },
+    {
+      "word": "compensation",
+      "englishMeaning": "Something given to make up for loss, injury, or suffering\npayment",
+      "chineseMeaning": "补偿\n赔偿金",
+      "sentence": "The workers received compensation for the injuries sustained in the factory accident.",
+      "note": ""
+    },
+    {
+      "word": "consensus",
+      "englishMeaning": "A general agreement reached by a group of people or organizations",
+      "chineseMeaning": "共识\n一致意见",
+      "sentence": "After hours of negotiation, the committee finally reached a consensus.",
+      "note": ""
+    },
+    {
+      "word": "constitute",
+      "englishMeaning": "To be part of a whole\nto make up or form something",
+      "chineseMeaning": "构成\n组成",
+      "sentence": "Women constitute more than half of the workforce in the healthcare industry.",
+      "note": ""
+    },
+    {
+      "word": "curb",
+      "englishMeaning": "To restrain or keep something in check\nto limit",
+      "chineseMeaning": "抑制\n控制",
+      "sentence": "The government introduced new measures to curb air pollution in urban areas.",
+      "note": ""
+    },
+    {
+      "word": "decree",
+      "englishMeaning": "An official order issued by a legal authority",
+      "chineseMeaning": "法令\n政令",
+      "sentence": "The president issued a decree banning the use of single-use plastics.",
+      "note": ""
+    },
+    {
+      "word": "defy",
+      "englishMeaning": "To openly resist or refuse to obey an authority or rule",
+      "chineseMeaning": "违抗\n公然反抗",
+      "sentence": "The protesters defied the government ban and marched through the streets anyway.",
+      "note": ""
+    },
+    {
+      "word": "delegate",
+      "englishMeaning": "To entrust a task or responsibility to another person\nor a representative sent to a meeting",
+      "chineseMeaning": "委派\n授权\n代表",
+      "sentence": "A good manager knows how to delegate tasks effectively to her team.",
+      "note": ""
+    },
+    {
+      "word": "deputy",
+      "englishMeaning": "A person appointed to act as the immediate subordinate of a senior official",
+      "chineseMeaning": "副手\n代理人",
+      "sentence": "The deputy director will take over the project when the director is on leave.",
+      "note": ""
+    },
+    {
+      "word": "devastate",
+      "englishMeaning": "To cause severe and overwhelming shock or damage",
+      "chineseMeaning": "毁灭\n彻底摧毁",
+      "sentence": "The earthquake devastated entire communities along the coast.",
+      "note": ""
+    },
+    {
+      "word": "disclose",
+      "englishMeaning": "To make secret or new information known publicly",
+      "chineseMeaning": "披露\n公开",
+      "sentence": "The company disclosed the data breach in a filing with the securities regulator.",
+      "note": ""
+    },
+    {
+      "word": "discretion",
+      "englishMeaning": "The freedom to decide what should be done in a particular situation\nor the quality of being careful not to attract attention",
+      "chineseMeaning": "自由裁量权\n谨慎",
+      "sentence": "The manager has full discretion to allocate the budget as she sees fit.",
+      "note": ""
+    },
+    {
+      "word": "dissolve",
+      "englishMeaning": "To close down or dismiss an assembly or organization\nor to become liquid",
+      "chineseMeaning": "解散\n溶解",
+      "sentence": "The parliament was dissolved ahead of the snap elections.",
+      "note": ""
+    },
+    {
+      "word": "divert",
+      "englishMeaning": "To cause something to change direction or be used for a different purpose",
+      "chineseMeaning": "转移\n使转向",
+      "sentence": "The government diverted funds from the defence budget to healthcare.",
+      "note": ""
+    },
+    {
+      "word": "doctrine",
+      "englishMeaning": "A set of beliefs or principles held by a political, religious, or military group",
+      "chineseMeaning": "主义\n学说\n信条",
+      "sentence": "The Monroe Doctrine shaped American foreign policy for nearly two centuries.",
+      "note": ""
+    },
+    {
+      "word": "embargo",
+      "englishMeaning": "An official ban on trade or commercial activity with a particular country",
+      "chineseMeaning": "禁运\n贸易禁令",
+      "sentence": "The trade embargo has severely impacted the country's economy.",
+      "note": ""
+    },
+    {
+      "word": "embody",
+      "englishMeaning": "To represent or express something in a visible or tangible form",
+      "chineseMeaning": "体现\n具体表现",
+      "sentence": "The new building embodies the city's commitment to sustainable architecture.",
+      "note": ""
+    },
+    {
+      "word": "enforcement",
+      "englishMeaning": "The act of compelling compliance with a law, rule, or obligation",
+      "chineseMeaning": "执行\n强制实施",
+      "sentence": "Strict enforcement of traffic laws has significantly reduced road fatalities.",
+      "note": ""
+    },
+    {
+      "word": "exempt",
+      "englishMeaning": "To free someone or something from an obligation or rule that others are subject to",
+      "chineseMeaning": "免除\n豁免",
+      "sentence": "Non-profit organizations are exempt from paying corporate income tax.",
+      "note": ""
+    },
+    {
+      "word": "expenditure",
+      "englishMeaning": "The action of spending funds\nan amount of money spent",
+      "chineseMeaning": "支出\n花费",
+      "sentence": "The government's military expenditure has increased by 15% this year.",
+      "note": ""
+    },
+    {
+      "word": "explicit",
+      "englishMeaning": "Stated clearly and in detail, leaving no room for confusion",
+      "chineseMeaning": "明确的\n清楚明了的",
+      "sentence": "The contract includes explicit terms regarding late payment penalties.",
+      "note": ""
+    },
+    {
+      "word": "extensive",
+      "englishMeaning": "Covering a large area or a wide range\nthorough and detailed",
+      "chineseMeaning": "广泛的\n大规模的\n详尽的",
+      "sentence": "The report is based on extensive research conducted over five years.",
+      "note": ""
+    },
+    {
+      "word": "faction",
+      "englishMeaning": "A small dissenting group within a larger one, especially in politics",
+      "chineseMeaning": "派系\n小集团",
+      "sentence": "The ruling party is divided into several competing factions.",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,708 @@
+{
+  "packName": "Reading Companion: Academic",
+  "packDescription": "100 essential words for navigating academic papers, textbooks, and scholarly discussions. Drawn from the Academic Word List cross-section — these are the terms that show up across disciplines from biology to sociology to economics. Read academic English with more confidence and less dictionary-dipping.",
+  "packVersion": 2,
+  "language": "en",
+  "words": [
+    {
+      "word": "abstract",
+      "englishMeaning": "Relating to ideas or qualities rather than physical things\ntheoretical\na summary of a scholarly article",
+      "chineseMeaning": "抽象的\n理论性的\n摘要",
+      "sentence": "The abstract of the paper summarizes the key findings in under 250 words.",
+      "note": ""
+    },
+    {
+      "word": "acquisition",
+      "englishMeaning": "The act of obtaining or gaining possession of something, especially knowledge or assets",
+      "chineseMeaning": "获取\n习得（知识）\n收购",
+      "sentence": "Language acquisition is most effective when learners are exposed to meaningful input.",
+      "note": ""
+    },
+    {
+      "word": "ambiguous",
+      "englishMeaning": "Open to more than one interpretation\nnot having a clear meaning",
+      "chineseMeaning": "模棱两可的\n含混不清的",
+      "sentence": "The experimental results were ambiguous and did not support either hypothesis clearly.",
+      "note": ""
+    },
+    {
+      "word": "analysis",
+      "englishMeaning": "A detailed examination of the structure or elements of something",
+      "chineseMeaning": "分析\n解析",
+      "sentence": "The data analysis revealed a significant correlation between sleep and cognitive performance.",
+      "note": ""
+    },
+    {
+      "word": "apparatus",
+      "englishMeaning": "The technical equipment or machinery needed for a particular activity or experiment",
+      "chineseMeaning": "仪器\n设备\n装置",
+      "sentence": "The laboratory apparatus must be calibrated before every experiment.",
+      "note": ""
+    },
+    {
+      "word": "assessment",
+      "englishMeaning": "The evaluation or estimation of the nature, quality, or ability of someone or something",
+      "chineseMeaning": "评估\n评定",
+      "sentence": "The university uses continuous assessment rather than a single final exam.",
+      "note": ""
+    },
+    {
+      "word": "assumption",
+      "englishMeaning": "A thing that is accepted as true without proof",
+      "chineseMeaning": "假设\n假定",
+      "sentence": "The entire argument rests on the assumption that all participants have equal access to information.",
+      "note": ""
+    },
+    {
+      "word": "bias",
+      "englishMeaning": "A prejudice or inclination that prevents objective consideration of an issue",
+      "chineseMeaning": "偏见\n偏差",
+      "sentence": "The study was criticized for selection bias because the sample was not representative.",
+      "note": ""
+    },
+    {
+      "word": "categorize",
+      "englishMeaning": "To place something in a particular class or group based on shared characteristics",
+      "chineseMeaning": "分类\n归类",
+      "sentence": "The specimens were categorized according to their morphological features.",
+      "note": ""
+    },
+    {
+      "word": "chronological",
+      "englishMeaning": "Following the order in which events occurred, from earliest to latest",
+      "chineseMeaning": "按时间顺序的",
+      "sentence": "The historian arranged the documents in chronological order for easier reference.",
+      "note": ""
+    },
+    {
+      "word": "coherent",
+      "englishMeaning": "Logical and consistent\nforming a unified whole",
+      "chineseMeaning": "连贯的\n条理清晰的",
+      "sentence": "The student's essay lacked a coherent argument and jumped between unrelated points.",
+      "note": ""
+    },
+    {
+      "word": "comparative",
+      "englishMeaning": "Measured or judged by comparison\nrelating to the study of similarities and differences",
+      "chineseMeaning": "比较的\n相对的",
+      "sentence": "Comparative analysis of the two datasets revealed unexpected patterns.",
+      "note": ""
+    },
+    {
+      "word": "compile",
+      "englishMeaning": "To collect information from various sources and assemble it into a single document or database",
+      "chineseMeaning": "编制\n汇编\n收集",
+      "sentence": "The researcher compiled data from over 200 studies for the meta-analysis.",
+      "note": ""
+    },
+    {
+      "word": "component",
+      "englishMeaning": "One of the parts or elements that make up a whole system",
+      "chineseMeaning": "成分\n组成部分",
+      "sentence": "Each component of the experiment must be carefully controlled to ensure validity.",
+      "note": ""
+    },
+    {
+      "word": "concept",
+      "englishMeaning": "An abstract idea or general notion derived from specific instances",
+      "chineseMeaning": "概念\n观念",
+      "sentence": "The concept of quantum entanglement is notoriously difficult to grasp intuitively.",
+      "note": ""
+    },
+    {
+      "word": "conclusion",
+      "englishMeaning": "A judgement or decision reached by reasoning\nthe end or final part of an argument",
+      "chineseMeaning": "结论\n推论",
+      "sentence": "The researchers drew the conclusion that early intervention significantly improves outcomes.",
+      "note": ""
+    },
+    {
+      "word": "confirm",
+      "englishMeaning": "To establish the truth or correctness of something\nto verify",
+      "chineseMeaning": "确认\n证实",
+      "sentence": "The experiment confirmed the hypothesis that temperature affects reaction rates.",
+      "note": ""
+    },
+    {
+      "word": "consequence",
+      "englishMeaning": "A result or effect of an action or condition",
+      "chineseMeaning": "结果\n后果",
+      "sentence": "One consequence of climate change is the increased frequency of extreme weather events.",
+      "note": ""
+    },
+    {
+      "word": "consistency",
+      "englishMeaning": "The degree of uniformity, stability, or agreement among parts of a system or data set",
+      "chineseMeaning": "一致性\n连贯性",
+      "sentence": "The results showed remarkable consistency across all three trials.",
+      "note": ""
+    },
+    {
+      "word": "context",
+      "englishMeaning": "The circumstances or setting surrounding an event, statement, or idea that help explain it",
+      "chineseMeaning": "背景\n语境\n上下文",
+      "sentence": "The quote was taken out of context and used to misrepresent the author's position.",
+      "note": ""
+    },
+    {
+      "word": "contradict",
+      "englishMeaning": "To be in conflict with something\nto assert the opposite of a statement",
+      "chineseMeaning": "反驳\n与…矛盾",
+      "sentence": "The new evidence directly contradicts the findings of the earlier study.",
+      "note": ""
+    },
+    {
+      "word": "correlation",
+      "englishMeaning": "A mutual relationship or connection between two or more things",
+      "chineseMeaning": "相关性\n关联",
+      "sentence": "There is a strong correlation between education level and life expectancy.",
+      "note": ""
+    },
+    {
+      "word": "criteria",
+      "englishMeaning": "Standards or principles by which something is judged or decided (plural of criterion)",
+      "chineseMeaning": "标准\n准则",
+      "sentence": "Applicants must meet all the eligibility criteria before their application is reviewed.",
+      "note": ""
+    },
+    {
+      "word": "crucial",
+      "englishMeaning": "Decisive or critical\nextremely important",
+      "chineseMeaning": "至关重要的\n决定性的",
+      "sentence": "Accurate measurement is crucial to the success of the experiment.",
+      "note": ""
+    },
+    {
+      "word": "deduce",
+      "englishMeaning": "To arrive at a conclusion by reasoning from evidence or general principles",
+      "chineseMeaning": "推断\n演绎",
+      "sentence": "From the fossil evidence, scientists deduced that the species lived in a tropical climate.",
+      "note": ""
+    },
+    {
+      "word": "demonstrate",
+      "englishMeaning": "To clearly show the existence or truth of something through evidence or reasoning",
+      "chineseMeaning": "证明\n演示\n展示",
+      "sentence": "The experiment demonstrates that light behaves both as a wave and as a particle.",
+      "note": ""
+    },
+    {
+      "word": "derive",
+      "englishMeaning": "To obtain something from a specified source\nto trace the origin of",
+      "chineseMeaning": "源自\n推导出",
+      "sentence": "The word 'astronomy' derives from the Greek words for 'star' and 'arrangement'.",
+      "note": ""
+    },
+    {
+      "word": "differentiate",
+      "englishMeaning": "To recognize or show what makes something distinct from others",
+      "chineseMeaning": "区分\n辨别",
+      "sentence": "It can be difficult to differentiate between the two species without genetic testing.",
+      "note": ""
+    },
+    {
+      "word": "dimension",
+      "englishMeaning": "An aspect or feature of a situation, problem, or thing\na measurable extent",
+      "chineseMeaning": "维度\n方面\n尺寸",
+      "sentence": "The ethical dimension of artificial intelligence needs more attention from researchers.",
+      "note": ""
+    },
+    {
+      "word": "discipline",
+      "englishMeaning": "A branch of knowledge studied in higher education\nor the practice of training behaviour",
+      "chineseMeaning": "学科\n纪律",
+      "sentence": "Sociology is a discipline that examines human social behaviour and its origins.",
+      "note": ""
+    },
+    {
+      "word": "discourse",
+      "englishMeaning": "Written or spoken communication or debate\na formal discussion of a topic",
+      "chineseMeaning": "话语\n论述\n讨论",
+      "sentence": "Academic discourse requires precise language and evidence-based arguments.",
+      "note": ""
+    },
+    {
+      "word": "distinction",
+      "englishMeaning": "A difference or contrast between similar things or people",
+      "chineseMeaning": "区别\n差别\n卓越",
+      "sentence": "The researcher draws a clear distinction between correlation and causation.",
+      "note": ""
+    },
+    {
+      "word": "distribution",
+      "englishMeaning": "The way in which something is shared out among a group or spread over an area",
+      "chineseMeaning": "分布\n分配",
+      "sentence": "The distribution of resources across the population is highly uneven.",
+      "note": ""
+    },
+    {
+      "word": "domain",
+      "englishMeaning": "A specified area of activity, knowledge, or responsibility",
+      "chineseMeaning": "领域\n范围",
+      "sentence": "This question falls outside the domain of our current research.",
+      "note": ""
+    },
+    {
+      "word": "duration",
+      "englishMeaning": "The length of time something continues or exists",
+      "chineseMeaning": "持续时间",
+      "sentence": "Subjects were observed over the duration of a six-month period.",
+      "note": ""
+    },
+    {
+      "word": "elaborate",
+      "englishMeaning": "To develop or present in detail\ninvolving many carefully arranged parts",
+      "chineseMeaning": "详细阐述\n精心制作的",
+      "sentence": "Could you elaborate on the methodology used in your study?",
+      "note": ""
+    },
+    {
+      "word": "empirical",
+      "englishMeaning": "Based on observation or experience rather than theory or pure logic",
+      "chineseMeaning": "经验性的\n实证的",
+      "sentence": "The theory is supported by extensive empirical evidence from clinical trials.",
+      "note": ""
+    },
+    {
+      "word": "equivalent",
+      "englishMeaning": "Equal in value, amount, function, or meaning",
+      "chineseMeaning": "等价的\n等同的",
+      "sentence": "One year of human development is roughly equivalent to seven years of a dog's life.",
+      "note": ""
+    },
+    {
+      "word": "establish",
+      "englishMeaning": "To set up or found on a firm basis\nto demonstrate the truth of something",
+      "chineseMeaning": "建立\n确立\n证实",
+      "sentence": "The study established a clear link between exercise and mental health.",
+      "note": ""
+    },
+    {
+      "word": "evaluate",
+      "englishMeaning": "To assess or determine the value, quality, or significance of something",
+      "chineseMeaning": "评估\n评价",
+      "sentence": "The committee will evaluate each proposal based on feasibility and impact.",
+      "note": ""
+    },
+    {
+      "word": "evident",
+      "englishMeaning": "Plain or obvious\nclearly seen or understood",
+      "chineseMeaning": "明显的\n显然的",
+      "sentence": "It is evident from the data that the intervention has been effective.",
+      "note": ""
+    },
+    {
+      "word": "evolve",
+      "englishMeaning": "To develop gradually over time through a process of change",
+      "chineseMeaning": "演变\n进化\n逐步发展",
+      "sentence": "The research methodology has evolved significantly over the past decade.",
+      "note": ""
+    },
+    {
+      "word": "explicit",
+      "englishMeaning": "Stated clearly and in detail, leaving no room for confusion or doubt",
+      "chineseMeaning": "明确的\n清晰明了的",
+      "sentence": "The instructions must be explicit to avoid any misunderstanding during the experiment.",
+      "note": ""
+    },
+    {
+      "word": "feasible",
+      "englishMeaning": "Possible and practical to do easily\nachievable",
+      "chineseMeaning": "可行的\n可实行的",
+      "sentence": "The team concluded that the project was not financially feasible at this time.",
+      "note": ""
+    },
+    {
+      "word": "fluctuation",
+      "englishMeaning": "An irregular rising and falling in number or amount\nchange that is not constant",
+      "chineseMeaning": "波动\n起伏变化",
+      "sentence": "The fluctuation in temperature affected the accuracy of the measurements.",
+      "note": ""
+    },
+    {
+      "word": "formulate",
+      "englishMeaning": "To create or develop a plan, theory, or policy in a systematic way",
+      "chineseMeaning": "制定\n构思\n系统地阐述",
+      "sentence": "The researchers formulated a new hypothesis to explain the unexpected results.",
+      "note": ""
+    },
+    {
+      "word": "framework",
+      "englishMeaning": "A basic structure underlying a system, concept, or text",
+      "chineseMeaning": "框架\n结构",
+      "sentence": "The theoretical framework of the study draws on constructivist learning theories.",
+      "note": ""
+    },
+    {
+      "word": "fundamental",
+      "englishMeaning": "Forming a necessary base or core\nof central importance",
+      "chineseMeaning": "基本的\n根本的",
+      "sentence": "A fundamental understanding of statistics is essential for interpreting research findings.",
+      "note": ""
+    },
+    {
+      "word": "generate",
+      "englishMeaning": "To produce or create something, especially data, energy, or ideas",
+      "chineseMeaning": "产生\n生成",
+      "sentence": "The simulation generated thousands of data points for analysis.",
+      "note": ""
+    },
+    {
+      "word": "hypothesis",
+      "englishMeaning": "A proposed explanation for a phenomenon, used as a starting point for investigation",
+      "chineseMeaning": "假说\n假设",
+      "sentence": "The null hypothesis was rejected because the p-value was below the significance threshold.",
+      "note": ""
+    },
+    {
+      "word": "ideology",
+      "englishMeaning": "A system of ideas and ideals that forms the basis of economic or political theory",
+      "chineseMeaning": "意识形态\n思想体系",
+      "sentence": "The political ideology of the regime shaped every aspect of the education system.",
+      "note": ""
+    },
+    {
+      "word": "implication",
+      "englishMeaning": "A likely consequence or conclusion that can be drawn from something",
+      "chineseMeaning": "含义\n影响\n可能的后果",
+      "sentence": "The findings have important implications for public health policy.",
+      "note": ""
+    },
+    {
+      "word": "inference",
+      "englishMeaning": "A conclusion reached on the basis of evidence and reasoning",
+      "chineseMeaning": "推理\n推断",
+      "sentence": "The detective's inference was based on circumstantial evidence rather than direct proof.",
+      "note": ""
+    },
+    {
+      "word": "inherent",
+      "englishMeaning": "Existing in something as a permanent, essential characteristic",
+      "chineseMeaning": "固有的\n内在的",
+      "sentence": "There is an inherent risk of bias in any self-reported survey data.",
+      "note": ""
+    },
+    {
+      "word": "interpret",
+      "englishMeaning": "To explain the meaning of something\nto understand or construe in a particular way",
+      "chineseMeaning": "解释\n解读\n诠释",
+      "sentence": "The results can be interpreted in several ways depending on the theoretical lens used.",
+      "note": ""
+    },
+    {
+      "word": "investigate",
+      "englishMeaning": "To carry out a systematic or formal examination to discover facts or information",
+      "chineseMeaning": "调查\n研究",
+      "sentence": "The study investigates the effects of sleep deprivation on decision-making ability.",
+      "note": ""
+    },
+    {
+      "word": "justify",
+      "englishMeaning": "To show or prove to be right or reasonable\nto provide adequate grounds for",
+      "chineseMeaning": "证明…正当\n为…辩护",
+      "sentence": "The author must justify the choice of methodology in the research design section.",
+      "note": ""
+    },
+    {
+      "word": "legitimate",
+      "englishMeaning": "Conforming to the law or to rules\nreasonable and acceptable",
+      "chineseMeaning": "合法的\n正当的\n合理的",
+      "sentence": "There are legitimate concerns about the ethical implications of gene editing.",
+      "note": ""
+    },
+    {
+      "word": "magnitude",
+      "englishMeaning": "The great size or extent of something\nthe degree of importance or intensity",
+      "chineseMeaning": "规模\n重要性\n量级",
+      "sentence": "The magnitude of the problem is far greater than initially estimated.",
+      "note": ""
+    },
+    {
+      "word": "mechanism",
+      "englishMeaning": "A process or system by which something operates or is brought about",
+      "chineseMeaning": "机制\n机理",
+      "sentence": "The exact mechanism by which the drug works is still not fully understood.",
+      "note": ""
+    },
+    {
+      "word": "methodology",
+      "englishMeaning": "A system of methods used in a particular area of study or activity",
+      "chineseMeaning": "方法论\n研究方法",
+      "sentence": "The methodology section of the paper describes how the data were collected and analysed.",
+      "note": ""
+    },
+    {
+      "word": "normative",
+      "englishMeaning": "Establishing or relating to a standard or norm, especially of behaviour",
+      "chineseMeaning": "规范的\n标准化的",
+      "sentence": "The study takes a normative approach, arguing what policies should be rather than what they are.",
+      "note": ""
+    },
+    {
+      "word": "notion",
+      "englishMeaning": "A conception, belief, or idea about something",
+      "chineseMeaning": "概念\n观念\n看法",
+      "sentence": "The notion that intelligence is fixed at birth has been largely discredited.",
+      "note": ""
+    },
+    {
+      "word": "nuance",
+      "englishMeaning": "A subtle difference or distinction in meaning, expression, or tone",
+      "chineseMeaning": "细微差别\n微妙之处",
+      "sentence": "The translator managed to capture the nuance of the original French text beautifully.",
+      "note": ""
+    },
+    {
+      "word": "objective",
+      "englishMeaning": "Not influenced by personal feelings or opinions\nbased on facts\na goal",
+      "chineseMeaning": "客观的\n目标",
+      "sentence": "The assessment should be as objective as possible to ensure fairness.",
+      "note": ""
+    },
+    {
+      "word": "paradigm",
+      "englishMeaning": "A typical example or pattern of something\na model for a way of thinking",
+      "chineseMeaning": "范式\n典范",
+      "sentence": "The discovery led to a paradigm shift in our understanding of the universe.",
+      "note": ""
+    },
+    {
+      "word": "parameter",
+      "englishMeaning": "A measurable factor that defines a system or sets limits on its operation",
+      "chineseMeaning": "参数\n界限",
+      "sentence": "The experiment tested how performance varies with different parameter values.",
+      "note": ""
+    },
+    {
+      "word": "perspective",
+      "englishMeaning": "A particular way of viewing or thinking about something\na point of view",
+      "chineseMeaning": "视角\n观点\n看法",
+      "sentence": "The book examines the issue from multiple disciplinary perspectives.",
+      "note": ""
+    },
+    {
+      "word": "phenomenon",
+      "englishMeaning": "A fact or event that is observed to exist or happen, especially one whose cause is debated",
+      "chineseMeaning": "现象",
+      "sentence": "The phenomenon of the Northern Lights has fascinated humans for centuries.",
+      "note": ""
+    },
+    {
+      "word": "plausible",
+      "englishMeaning": "Seeming reasonable or probable\nconvincing in the context",
+      "chineseMeaning": "貌似可信的\n似乎合理的",
+      "sentence": "The researcher offered a plausible explanation for the discrepancy in the data.",
+      "note": ""
+    },
+    {
+      "word": "predominant",
+      "englishMeaning": "Present as the strongest or main element\nmost common or frequent",
+      "chineseMeaning": "主导的\n主要的\n最常见的",
+      "sentence": "The predominant theory in the field has recently been challenged by new evidence.",
+      "note": ""
+    },
+    {
+      "word": "preliminary",
+      "englishMeaning": "Denoting an action or event that precedes something more important\nintroductory",
+      "chineseMeaning": "初步的\n预备的",
+      "sentence": "The preliminary results look promising, though further analysis is needed.",
+      "note": ""
+    },
+    {
+      "word": "principle",
+      "englishMeaning": "A fundamental truth or proposition serving as the foundation for a system of belief or reasoning",
+      "chineseMeaning": "原则\n原理",
+      "sentence": "The principle of Occam's razor suggests that simpler explanations are usually better.",
+      "note": ""
+    },
+    {
+      "word": "proposition",
+      "englishMeaning": "A statement or assertion that expresses a judgement or opinion\na suggested plan",
+      "chineseMeaning": "命题\n主张\n提议",
+      "sentence": "The central proposition of the paper is that language shapes thought.",
+      "note": ""
+    },
+    {
+      "word": "protocol",
+      "englishMeaning": "The official procedure or system of rules governing a situation or activity",
+      "chineseMeaning": "协议\n规程\n方案",
+      "sentence": "All participants followed the same experimental protocol to ensure consistency.",
+      "note": ""
+    },
+    {
+      "word": "qualitative",
+      "englishMeaning": "Relating to or involving qualities or kinds of things, measured by non-numerical data",
+      "chineseMeaning": "定性的\n性质的",
+      "sentence": "The study used qualitative methods such as interviews and focus groups.",
+      "note": ""
+    },
+    {
+      "word": "quantitative",
+      "englishMeaning": "Relating to or expressed in terms of quantity or numbers",
+      "chineseMeaning": "定量的\n数量的",
+      "sentence": "The quantitative analysis revealed a statistically significant difference between the groups.",
+      "note": ""
+    },
+    {
+      "word": "rationale",
+      "englishMeaning": "The underlying reason or logical basis for a course of action or belief",
+      "chineseMeaning": "基本原理\n逻辑依据",
+      "sentence": "The authors explain the rationale behind their choice of sample size in the methodology.",
+      "note": ""
+    },
+    {
+      "word": "replicate",
+      "englishMeaning": "To repeat or copy something exactly\nto reproduce a scientific experiment to verify results",
+      "chineseMeaning": "重复\n复制\n复现（实验结果）",
+      "sentence": "Other laboratories have struggled to replicate the original study's findings.",
+      "note": ""
+    },
+    {
+      "word": "representative",
+      "englishMeaning": "Typical of a class or group\nserving as an example of a larger population",
+      "chineseMeaning": "代表性的\n典型的",
+      "sentence": "The survey sampled a representative cross-section of the population.",
+      "note": ""
+    },
+    {
+      "word": "rigorous",
+      "englishMeaning": "Extremely thorough, exhaustive, or accurate\nstrict in application of rules",
+      "chineseMeaning": "严格的\n严谨的\n缜密的",
+      "sentence": "The peer review process ensures that only rigorous research gets published.",
+      "note": ""
+    },
+    {
+      "word": "scope",
+      "englishMeaning": "The extent of the area or subject matter that something deals with or to which it is relevant",
+      "chineseMeaning": "范围\n领域",
+      "sentence": "The scope of this research is limited to the effects of the policy on urban areas.",
+      "note": ""
+    },
+    {
+      "word": "segment",
+      "englishMeaning": "A part or portion of something that is separate or distinct from the whole",
+      "chineseMeaning": "部分\n片段\n段",
+      "sentence": "The data were divided into segments based on age groups for comparison.",
+      "note": ""
+    },
+    {
+      "word": "significant",
+      "englishMeaning": "Sufficiently great or important to be worthy of attention\nhaving a particular statistical meaning",
+      "chineseMeaning": "显著的\n重要的\n有意义的",
+      "sentence": "The study found a significant difference between the control group and the experimental group.",
+      "note": ""
+    },
+    {
+      "word": "simulate",
+      "englishMeaning": "To imitate the appearance or conditions of something using a model or system",
+      "chineseMeaning": "模拟\n模仿",
+      "sentence": "The software simulates climate patterns to predict future temperature changes.",
+      "note": ""
+    },
+    {
+      "word": "statistical",
+      "englishMeaning": "Relating to the use of statistics\nbased on the collection and analysis of numerical data",
+      "chineseMeaning": "统计的\n统计学的",
+      "sentence": "The statistical analysis confirmed that the results were unlikely to be due to chance.",
+      "note": ""
+    },
+    {
+      "word": "subjective",
+      "englishMeaning": "Based on or influenced by personal feelings, tastes, or opinions",
+      "chineseMeaning": "主观的",
+      "sentence": "Art criticism is inherently subjective — two experts can have completely different opinions.",
+      "note": ""
+    },
+    {
+      "word": "subsequent",
+      "englishMeaning": "Coming after something in time\nfollowing",
+      "chineseMeaning": "随后的\n后来的",
+      "sentence": "The initial findings were confirmed in subsequent studies conducted by independent teams.",
+      "note": ""
+    },
+    {
+      "word": "substantiate",
+      "englishMeaning": "To provide evidence to support or prove the truth of something",
+      "chineseMeaning": "证实\n证明",
+      "sentence": "The claim is not substantiated by any peer-reviewed research.",
+      "note": ""
+    },
+    {
+      "word": "synthesis",
+      "englishMeaning": "The combination of ideas to form a theory or system\nthe production of a compound",
+      "chineseMeaning": "综合\n合成",
+      "sentence": "The literature review provides a synthesis of current research in the field.",
+      "note": ""
+    },
+    {
+      "word": "tentative",
+      "englishMeaning": "Not certain or fixed\nprovisional\ndone without confidence",
+      "chineseMeaning": "试探性的\n暂定的\n不确定的",
+      "sentence": "The researchers offer a tentative explanation for the observed anomaly.",
+      "note": ""
+    },
+    {
+      "word": "theoretical",
+      "englishMeaning": "Concerned with the theory of a subject rather than its practical application",
+      "chineseMeaning": "理论的\n理论上的",
+      "sentence": "The paper provides a theoretical framework for understanding online learning behaviour.",
+      "note": ""
+    },
+    {
+      "word": "thesis",
+      "englishMeaning": "A statement or theory put forward to be maintained or proved\na long essay for a degree",
+      "chineseMeaning": "论点\n论题\n学位论文",
+      "sentence": "The central thesis of the book is that technology is reshaping human cognition.",
+      "note": ""
+    },
+    {
+      "word": "validity",
+      "englishMeaning": "The quality of being logically or factually sound\nthe extent to which a test measures what it claims",
+      "chineseMeaning": "有效性\n真实性\n合法性",
+      "sentence": "The validity of the questionnaire was tested through a pilot study.",
+      "note": ""
+    },
+    {
+      "word": "variable",
+      "englishMeaning": "An element or factor that can change or be changed in an experiment or situation",
+      "chineseMeaning": "变量\n可变因素",
+      "sentence": "Temperature was kept constant while other variables were manipulated.",
+      "note": ""
+    },
+    {
+      "word": "verify",
+      "englishMeaning": "To make sure or demonstrate that something is true, accurate, or justified",
+      "chineseMeaning": "验证\n核实",
+      "sentence": "The results were verified by an independent laboratory using a different method.",
+      "note": ""
+    },
+    {
+      "word": "stipulate",
+      "englishMeaning": "To specify or demand something as a condition of an agreement",
+      "chineseMeaning": "规定\n约定",
+      "sentence": "The contract stipulates that payment must be made within 30 days.",
+      "note": ""
+    },
+    {
+      "word": "extrapolate",
+      "englishMeaning": "To extend or project information from known data to draw conclusions about unknown areas",
+      "chineseMeaning": "推断\n推测",
+      "sentence": "We can extrapolate future trends from the current data.",
+      "note": ""
+    },
+    {
+      "word": "corroborate",
+      "englishMeaning": "To confirm or support a statement, theory, or finding with evidence",
+      "chineseMeaning": "证实\n支持",
+      "sentence": "The witness testimony corroborated the police officer's report.",
+      "note": ""
+    },
+    {
+      "word": "elucidate",
+      "englishMeaning": "To make something clear or explain it in detail",
+      "chineseMeaning": "阐明\n解释",
+      "sentence": "The professor elucidated the complex theory with simple examples.",
+      "note": ""
+    }
+  ]
+}
